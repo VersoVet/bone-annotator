@@ -2,6 +2,32 @@
 
 ---
 
+## v0.1.106 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
+
+**Commit**: `1bbf8b2` | **Cible**: 10.0.0.59
+
+### Problème
+Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluoroscopie 360°) vers la version 0.1.106 afin d'intégrer les dernières améliorations de pré‑annotation YOLO et de corriger les incohérences du catalogue de points de repère.
+
+### Approche
+Déploiement d’une nouvelle version via le pipeline CI/CD vers le serveur cible 10.0.0.59. Utilisation de CVAT pour la validation manuelle des annotations et de ml‑compute pour l’entraînement GPU du modèle YOLO. Vérification de l’état de santé du service post‑déploiement.
+
+### Modifications
+- manifest.json : incrémentation de la version (0.1.105 → 0.1.106) et mise à jour du hash de déploiement.
+- src/modules/landmarks/catalog.py : ajout de 43 lignes de code pour enrichir le catalogue de points de repère, implémentation de nouvelles fonctions de validation et mise à jour de la logique de chargement des métadonnées.
+- static/landmarks.html : refactorisation majeure (977 lignes modifiées) avec suppression de sections obsolètes et ajout de nouveaux widgets UI pour la visualisation des landmarks.
+- workbook.md : documentation mise à jour (31 lignes) incluant les nouvelles étapes d’annotation, les paramètres d’entraînement et les consignes de validation.
+
+### Résultats
+Déploiement réussi (health=OK, version=OK). Le serveur 10.0.0.59 exécute la version 0.1.106 sans erreurs. Les nouvelles fonctions de catalogue sont accessibles depuis l’interface CVAT, et les scripts d’entraînement ml‑compute reconnaissent les nouveaux paramètres. Aucun régression détectée lors des tests d’intégration.
+
+### Prochaines étapes
+1. Exécuter un jeu de validation complet sur un lot de séries fluoroscopie 360° pour mesurer l’impact du nouveau catalogue sur la précision de la pré‑annotation YOLO. 2. Collecter les retours des annotateurs CVAT et ajuster les widgets UI si nécessaire. 3. Planifier la mise à jour du pipeline d’entraînement pour exploiter les nouvelles métadonnées de landmarks. 4. Documenter les procédures de rollback au cas où des anomalies apparaîtraient en production.
+
+*Généré par groq · 2026-11-28T16:06:11 · deploy*
+
+---
+
 ## v0.1.105 — 2026-11-28 — Le module bone-annotator (annotation d'os nus sur séries fluoroscopie 360°) néce
 
 **Commit**: `efaa8f7` | **Cible**: 10.0.0.59

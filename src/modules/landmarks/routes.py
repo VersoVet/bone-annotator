@@ -134,7 +134,7 @@ async def preview_frame(acq_id: str, idx: int) -> Response:
     return Response(
         content=data,
         media_type="image/jpeg",
-        headers={"X-Cache": "HIT" if cached else "MISS", "Cache-Control": "no-cache"},
+        headers={"X-Cache": "HIT" if cached else "MISS", "Cache-Control": "public, max-age=3600"},
     )
 
 
