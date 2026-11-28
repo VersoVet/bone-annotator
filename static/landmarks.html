@@ -126,14 +126,14 @@
         <div class="palette" id="palette"><span class="palette-title">Landmarks</span></div>
         <div class="toolbar">
             <button class="btn btn-primary" id="btnSave" title="Ctrl+S">Sauvegarder</button>
-            <button class="btn btn-primary" id="btnPropagate" title="P">Propager</button>
+            <button class="btn btn-primary" id="btnPropagate" title="P">Propager (ellipse)</button>
+            <button class="btn btn-primary" id="btnPropZone" style="background:#2ecc71;">Propager Zone (MedSAM2)</button>
             <button class="btn btn-danger" id="btnDelete" title="Suppr">Retirer</button>
             <span class="spacer"></span>
-            <span class="shortcut">Espace: play/pause</span>
-            <span class="shortcut">Tab: landmark</span>
-            <span class="shortcut">P: propager</span>
-            <span class="shortcut">Ctrl+S: sauver</span>
-            <span class="shortcut">Suppr: retirer</span>
+            <div class="cachebar" id="propBar" style="display:none;min-width:200px;">
+                <i id="propFill"></i>
+                <span class="lbl" id="propBarLbl"></span>
+            </div>
         </div>
     </div>
     <div class="formula-panel" id="formulaPanel">
@@ -957,6 +957,127 @@
             }
         }
     }
+
+    // === MEDSAM2 ZONE PROPAGATION ===
+    let propPollTimer = null;
+    let propReplayTimer = null;
+
+    function updatePropBar(pct, label) {
+        document.getElementById("propBar").style.display = "";
+        document.getElementById("propFill").style.width = pct+"%";
+        document.getElementById("propBarLbl").textContent = label;
+    }
+
+    async function propagateZoneMedSAM2() {
+        if (!currentAcq || !annotations) return;
+        const lm = catalog[selectedLmIdx];
+        if (!lm) { toast("Selectionnez un landmark", false); return; }
+
+        // Find the zone annotation with contour on current key view
+        const lms = getLandmarksForFrame();
+        const pt = lms[lm.id];
+        if (!pt || !pt.contour || pt.contour.length < 3) {
+            toast("Pas de contour sur ce landmark. Tracez un cadre d'abord.", false);
+            return;
+        }
+
+        await saveAnnotations();
+        const total = currentAcq.frame_count || 900;
+        updatePropBar(0, "MedSAM2: initialisation...");
+
+        try {
+            await api(`${BASE}/preview/${currentAcq.id}/propagate-zone`, {
+                method: "POST",
+                body: JSON.stringify({
+                    lm_id: lm.id,
+                    seed_frame: currentFrame,
+                    contour: pt.contour,
+                    total_frames: total,
+                    img_w: canvas.width || 448,
+                    img_h: canvas.height || 448,
+                }),
+            });
+        } catch(e) {
+            updatePropBar(0, "Erreur: " + e.message);
+            return;
+        }
+
+        // Poll progress + replay
+        const acqId = currentAcq.id;
+        const lmId = lm.id;
+        let lastDone = 0;
+
+        if (propPollTimer) clearInterval(propPollTimer);
+        propPollTimer = setInterval(async () => {
+            if (!currentAcq || currentAcq.id !== acqId) { clearInterval(propPollTimer); return; }
+            try {
+                const st = await api(`${BASE}/preview/${acqId}/propagate-zone/${lmId}`);
+                const pct = st.pct || 0;
+                const done = st.done || 0;
+
+                if (st.status === "ready") {
+                    updatePropBar(100, `MedSAM2: ${done} frames propagees en ${st.elapsed_s}s`);
+                    clearInterval(propPollTimer); propPollTimer = null;
+                    toast(`Propagation terminee: ${done} frames`);
+                    startPropReplay(acqId, lmId, total);
+                    return;
+                }
+                if (st.status === "error") {
+                    updatePropBar(pct, "Erreur: " + (st.error || "?"));
+                    clearInterval(propPollTimer); propPollTimer = null;
+                    return;
+                }
+
+                updatePropBar(pct, `MedSAM2: ${done}/${st.total} (${pct.toFixed(0)}%) frame ${st.current_frame}`);
+
+                // Live preview: jump to current frame being processed
+                if (done > lastDone && st.current_frame != null) {
+                    goToFrame(st.current_frame);
+                    // Try to show propagated contour
+                    showPropagatedContour(acqId, lmId, st.current_frame);
+                    lastDone = done;
+                }
+            } catch(e) {}
+        }, 1000);
+    }
+
+    async function showPropagatedContour(acqId, lmId, frameIdx) {
+        try {
+            const data = await api(`${BASE}/preview/${acqId}/propagate-zone/${lmId}/frame/${frameIdx}`);
+            if (data.contour) {
+                // Temporarily overlay on canvas
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(data.contour[0][0], data.contour[0][1]);
+                for (let i = 1; i < data.contour.length; i++) ctx.lineTo(data.contour[i][0], data.contour[i][1]);
+                ctx.closePath();
+                ctx.strokeStyle = "#00ff88"; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = "#00ff88"; ctx.globalAlpha = 0.1; ctx.fill();
+                ctx.restore();
+            }
+        } catch(e) {}
+    }
+
+    function startPropReplay(acqId, lmId, totalFrames) {
+        // Auto-play through propagated frames to review
+        let replayIdx = 0;
+        stopPlay();
+        if (propReplayTimer) clearInterval(propReplayTimer);
+        toast("Replay propagation...");
+
+        propReplayTimer = setInterval(async () => {
+            if (!currentAcq || currentAcq.id !== acqId || replayIdx >= totalFrames) {
+                clearInterval(propReplayTimer); propReplayTimer = null;
+                toast("Replay termine");
+                return;
+            }
+            goToFrame(replayIdx);
+            showPropagatedContour(acqId, lmId, replayIdx);
+            replayIdx += Math.max(1, Math.floor(totalFrames / 100)); // ~100 frames shown
+        }, 150);
+    }
+
+    document.getElementById("btnPropZone").onclick = propagateZoneMedSAM2;
 
     // === FORMULAS ===
     async function loadFormulas(boneType, region) {

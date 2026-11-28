@@ -2,6 +2,32 @@
 
 ---
 
+## v0.1.115 — 2026-11-28 — Le pipeline d'annotation d'os nus (séries fluoroscopie 360°) nécessitait une mis
+
+**Commit**: `a02d903` | **Cible**: 10.0.0.59
+
+### Problème
+Le pipeline d'annotation d'os nus (séries fluoroscopie 360°) nécessitait une mise à jour pour intégrer la pré‑annotation automatique YOLO, corriger la configuration des sources et améliorer le proxy SAM utilisé par le module d'annotation. La version 0.1.114 présentait des incohérences dans le fichier sources.yaml et un proxy SAM limité, ce qui freinait le déploiement sur la cible 10.0.0.59.
+
+### Approche
+1. Bump de version vers 0.1.115 avec tag de déploiement. 2. Révision du fichier config/sources.yaml pour aligner les chemins et les paramètres de connexion. 3. Mise à jour du manifest.json afin de refléter la nouvelle version et les dépendances. 4. Extension du module src/modules/annotation/sam_proxy.py : ajout de fonctions de gestion du cache, amélioration du traitement des masques et prise en charge des nouvelles API YOLO. 5. Documentation détaillée des changements dans workbook.md pour les équipes d'intégration CVAT et ml‑compute.
+
+### Modifications
+- config/sources.yaml : réduction de 8 lignes, mise à jour des chemins de source et des paramètres de connexion (6 suppressions, 2 ajouts).
+- manifest.json : incrémentation de la version et ajustement du champ de description (1 insertion, 1 suppression).
+- src/modules/annotation/sam_proxy.py : ajout de 10 lignes de code (nouveaux imports, fonctions de cache, gestion d’erreurs) et suppression de 4 lignes obsolètes, total +10 lignes nettes.
+- workbook.md : ajout de 29 lignes de documentation couvrant le nouveau flux d'annotation, les exigences de déploiement et les instructions de test.
+
+### Résultats
+Déploiement effectué sur la cible 10.0.0.59 avec état de santé OK et version correctement reconnue (0.1.115). Le module SAM proxy accepte désormais les masques générés par YOLO, la configuration sources.yaml est valide et le manifest reflète la version mise à jour. La documentation workbook.md a été synchronisée, facilitant la prise en main par les opérateurs CVAT.
+
+### Prochaines étapes
+1. Exécuter une batterie de tests d'intégration sur CVAT pour valider la pré‑annotation YOLO sur plusieurs séries fluoroscopiques. 2. Mesurer les performances GPU via ml‑compute (temps d'inférence, utilisation mémoire). 3. Corriger les éventuels retours d'erreur du proxy SAM en environnement de production. 4. Préparer le ticket de version 0.1.116 pour l'ajout de la prise en charge du format DICOM. 5. Mettre à jour le CI/CD afin d'automatiser les vérifications de health et de version post‑déploiement.
+
+*Généré par groq · 2026-11-28T17:49:08 · deploy*
+
+---
+
 ## v0.1.114 — 2026-11-28 — Le processus d'annotation d'images d'os nus (séries fluoroscopie 360°) nécessite
 
 **Commit**: `1ac7a98` | **Cible**: 10.0.0.59

@@ -16,6 +16,15 @@ from src.modules.landmarks import preview_cache
 from src.modules.landmarks.acq_index import get_index, is_scanning
 from src.modules.landmarks.catalog import get_catalog, get_supported_bones
 from src.modules.landmarks.contour import detect_contour
+from src.modules.landmarks.propagate_medsam2 import (
+    get_job_status as medsam2_job_status,
+)
+from src.modules.landmarks.propagate_medsam2 import (
+    get_propagated_contour,
+)
+from src.modules.landmarks.propagate_medsam2 import (
+    start_propagation as start_medsam2_propagation,
+)
 from src.modules.landmarks.service import (
     get_coverage_summary,
     get_frame_landmarks,
@@ -182,6 +191,56 @@ async def detect_contour_endpoint(
     if "error" in result:
         return result
     return result
+
+
+@router.post("/preview/{acq_id}/propagate-zone")
+async def propagate_zone(acq_id: str, body: dict[str, Any]) -> dict[str, Any]:
+    """Start MedSAM2 propagation for a zone landmark.
+
+    Args:
+        acq_id: Acquisition identifier.
+        body: {lm_id, seed_frame, contour, total_frames, img_size}.
+    """
+    lm_id = body["lm_id"]
+    seed_frame = int(body["seed_frame"])
+    contour = body["contour"]
+    total_frames = int(body.get("total_frames", 900))
+    img_w = int(body.get("img_w", 448))
+    img_h = int(body.get("img_h", 448))
+    return start_medsam2_propagation(
+        acq_id,
+        lm_id,
+        seed_frame,
+        contour,
+        total_frames,
+        (img_w, img_h),
+    )
+
+
+@router.get("/preview/{acq_id}/propagate-zone/{lm_id}")
+async def propagate_zone_status(acq_id: str, lm_id: str) -> dict[str, Any]:
+    """Get MedSAM2 propagation status for a zone landmark.
+
+    Args:
+        acq_id: Acquisition identifier.
+        lm_id: Landmark identifier.
+    """
+    return medsam2_job_status(f"{acq_id}:{lm_id}")
+
+
+@router.get("/preview/{acq_id}/propagate-zone/{lm_id}/frame/{idx}")
+async def propagated_zone_frame(acq_id: str, lm_id: str, idx: int) -> dict[str, Any]:
+    """Get propagated contour for a specific frame.
+
+    Args:
+        acq_id: Acquisition identifier.
+        lm_id: Landmark identifier.
+        idx: Frame index.
+    """
+    result = get_propagated_contour(acq_id, lm_id, idx)
+    if result is None:
+        return {"frame_idx": idx, "status": "not_available"}
+    return {"frame_idx": idx, **result}
 
 
 @router.post("/preview/{acq_id}/prefetch")
