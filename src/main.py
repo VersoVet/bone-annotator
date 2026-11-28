@@ -205,6 +205,7 @@ _module_routers = [
     ("labels", "src.modules.labels.routes"),
     ("boneseg", "src.modules.boneseg.routes"),
     ("admin", "src.modules.admin.routes"),
+    ("landmarks", "src.modules.landmarks.routes"),
 ]
 
 for module_name, module_path in _module_routers:

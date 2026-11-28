@@ -44,6 +44,7 @@ graph TB
             BoneSegM["boneseg<br/>Active Learning<br/>Test Set + GPU"]
             SAMProxy["sam_proxy<br/>SAM Embed/Segment"]
             MedSAM2Bridge["medsam2_bridge<br/>Propagation temporelle"]
+            LandmarksM["landmarks<br/>2D Annotation<br/>Ellipse Propagation"]
         end
     end
 
@@ -64,6 +65,8 @@ graph TB
     %% GPU inference
     SAMProxy -->|Embed/Segment| SAM
     MedSAM2Bridge -->|Propagate RLE| MEDSAM2
+    LandmarksM -->|Frame images| BoneStoreM
+    LandmarksM -->|Formula requirements| BONEML
     AnnotationM --> SAMProxy
     AnnotationM --> MedSAM2Bridge
 
@@ -207,9 +210,9 @@ graph LR
 
 ---
 
-**Dernière mise à jour**: 2026-11-13
-**Phase**: S0 zones GOLD — SAM/MedSAM2 sur OnyxTensor, AMP fp16, RLE masks
-**Version**: v0.1.96+
+**Dernière mise à jour**: 2026-11-28
+**Phase**: Landmarks 2D + ellipse propagation
+**Version**: v0.1.97+
 
 
 

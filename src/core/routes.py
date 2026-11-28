@@ -355,6 +355,19 @@ async def annotations_page() -> HTMLResponse:
         return HTMLResponse(content="<html><body>Page not available</body></html>")
 
 
+@router.get("/annotate/landmarks")
+async def landmarks_page() -> HTMLResponse:
+    """Page d'annotation de landmarks 2D."""
+    try:
+        from pathlib import Path
+
+        path = Path(__file__).resolve().parent.parent.parent / "static" / "landmarks.html"
+        return HTMLResponse(content=path.read_text())
+    except Exception as e:
+        logger.error("Failed to load landmarks.html: %s", e)
+        return HTMLResponse(content="<html><body>Page not available</body></html>")
+
+
 @router.get("/api/training/status")
 async def training_status() -> dict:
     """État des tâches de training en cours.

@@ -404,16 +404,30 @@ Schema: `bone_annotations`
 - Imaging: 7 endpoints
 - Admin: 5 endpoints (reset, tracking, cancel, retry, settings)
 
-Tests: 85 passing (unit + module)
+### Module Landmarks (`src/modules/landmarks/`)
+
+Annotation de landmarks 2D anatomiques sur les 4 vues cles (0, 90, 180, 270 deg) avec propagation elliptique sur toutes les frames.
+
+| Fichier | Lignes | Role |
+|---------|--------|------|
+| `catalog.py` | ~160 | Catalogue landmarks par bone_type/region (scapula 8 pts, humerus 5 pts) |
+| `service.py` | ~250 | CRUD BoneStore + propagation elliptique (scipy least_squares) |
+| `routes.py` | ~175 | 8 endpoints REST (catalog, CRUD, propagate, coverage, formula-status) |
+
+**Frontend**: `static/landmarks.html` — Layout 3 colonnes (sidebar acquisitions, canvas annotation, panel formules). Tabs 4 vues + verification. Raccourcis clavier.
+
+**Cross-skill**: bone-rotation :9474 (images frames), bone-metrics :9472 (formules requirements).
+
+Tests: 103 passing (unit + module)
 Validation Forge: VALID (0E/4W)
 
 ---
 
-**Dernière mise à jour**: 2026-11-04
-**Phase**: S0 zones GOLD — pré-annotation CPU/MedSAM2 + dashboard workflow
-**Version**: v0.1.95+
-**Status**: Task #4 / CVAT #28 opérationnelle; fallback Otsu si bone-ml sans modèle; validate→gold
-**Modules S0**: `cpu_preannotate.py`, `workflow_ops.py`, `workflow_routes.py`, dashboard annotations
-**Coverage**: All modules have REST API routes (75+ endpoints)
+**Dernière mise à jour**: 2026-11-28
+**Phase**: Landmarks 2D annotation + ellipse propagation
+**Version**: v0.1.97+
+**Status**: Landmarks module operationnel; propagation elliptique; frontend annotation
+**Modules**: `landmarks/catalog.py`, `landmarks/service.py`, `landmarks/routes.py`, `static/landmarks.html`
+**Coverage**: All modules have REST API routes (78+ endpoints)
 
  

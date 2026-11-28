@@ -1555,10 +1555,44 @@ curl -X POST http://10.0.0.59:9468/api/annotation/propagate/1?seed_frame=0
 
 ---
 
-**Dernière mise à jour**: 2026-10-25
-**Phase**: MedSAM2 temporal propagation
-**Version**: v0.1.47
-**Endpoints**: 70+ (Health/Status 4, Ingestion 4, BoneStore 3, Annotation 6, Prediction 3, Dataset/Training 7, Embeddings 4, Dashboard 7, Labels 10, Analysis 5, CVAT 8, Imaging 9, SAM 5, MedSAM2 4)
+## Landmarks 2D
+
+### `GET /api/landmarks/catalog/supported`
+Liste les types d'os et regions supportes.
+
+### `GET /api/landmarks/catalog/{bone_type}/{region}`
+Catalogue des landmarks pour un os/region donnes.
+
+### `GET /api/landmarks/coverage`
+Couverture annotation sur toutes les acquisitions.
+
+### `GET /api/landmarks/formula-status/{bone_type}/{region}`
+Statut des formules (satisfaites/manquantes) via bone-metrics.
+
+### `GET /api/landmarks/{acq_id}`
+Annotations landmarks completes pour une acquisition.
+
+### `POST /api/landmarks/{acq_id}`
+Sauvegarde les annotations landmarks (body = JSON complet).
+
+### `POST /api/landmarks/{acq_id}/propagate`
+Propage les key views sur toutes les frames (ellipse fit).
+
+```bash
+curl -X POST http://localhost:9468/api/landmarks/ACQ_ID/propagate \
+  -H "Content-Type: application/json" \
+  -d '{"total_frames": 900}'
+```
+
+### `GET /api/landmarks/{acq_id}/frame/{idx}`
+Landmarks pour une frame specifique (key view ou propagee).
+
+---
+
+**Dernière mise à jour**: 2026-11-28
+**Phase**: Landmarks 2D annotation + ellipse propagation
+**Version**: v0.1.97+
+**Endpoints**: 78+ (Health/Status 4, Ingestion 4, BoneStore 3, Annotation 6, Prediction 3, Dataset/Training 7, Embeddings 4, Dashboard 7, Labels 10, Analysis 5, CVAT 8, Imaging 9, SAM 5, MedSAM2 4, Landmarks 8)
 
 
 
