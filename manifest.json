@@ -1,6 +1,6 @@
 {
   "name": "bone-annotator",
-  "version": "0.1.98",
+  "version": "0.1.99",
   "core": {
     "name": "bone-annotator",
     "type": "python",
@@ -40,7 +40,43 @@
   },
   "dashboard": {
     "enabled": true,
-    "page": "/annotate/",
+    "pages": [
+      {
+        "id": "main",
+        "label": "Dashboard",
+        "path": "/annotate/",
+        "icon": "home",
+        "order": 0
+      },
+      {
+        "id": "annotations",
+        "label": "Annotations",
+        "path": "/annotate/annotations",
+        "icon": "edit",
+        "order": 1
+      },
+      {
+        "id": "landmarks",
+        "label": "Landmarks 2D",
+        "path": "/annotate/landmarks",
+        "icon": "target",
+        "order": 2
+      },
+      {
+        "id": "learning",
+        "label": "Learning",
+        "path": "/annotate/learning",
+        "icon": "brain",
+        "order": 3
+      },
+      {
+        "id": "settings",
+        "label": "Settings",
+        "path": "/annotate/settings",
+        "icon": "settings",
+        "order": 4
+      }
+    ],
     "icon": "bone",
     "category": "medical",
     "color": "#e67e22"

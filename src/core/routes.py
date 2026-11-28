@@ -303,6 +303,18 @@ async def dependencies_endpoint() -> dict:
     }
 
 
+@router.get("/pages")
+async def get_pages() -> list[dict]:
+    """Declare UI pages for the Onyx portal."""
+    return [
+        {"id": "main", "label": "Dashboard", "path": "/annotate/", "icon": "home", "order": 0},
+        {"id": "annotations", "label": "Annotations", "path": "/annotate/annotations", "icon": "edit", "order": 1},
+        {"id": "landmarks", "label": "Landmarks 2D", "path": "/annotate/landmarks", "icon": "target", "order": 2},
+        {"id": "learning", "label": "Learning", "path": "/annotate/learning", "icon": "brain", "order": 3},
+        {"id": "settings", "label": "Settings", "path": "/annotate/settings", "icon": "settings", "order": 4},
+    ]
+
+
 @router.get("/annotate/")
 async def annotate_page() -> HTMLResponse:
     """Dashboard principal d'annotation."""

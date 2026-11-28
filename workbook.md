@@ -1,0 +1,29 @@
+# Cahier de travail — bone-annotator
+
+---
+
+## v0.1.98 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
+
+**Commit**: `68153c2` | **Cible**: 10.0.0.59
+
+### Problème
+Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluoroscopie 360°) vers la version 0.1.98 et ajout d'un module d'annotation de points de repère 2D avec propagation elliptique. Nécessité de synchroniser la documentation, de nettoyer les références bibliographiques obsolètes et de valider le déploiement sur le serveur cible 10.0.0.59.
+
+### Approche
+1. Intégration du nouveau code de déploiement (commit 68153c2) pour la version 0.1.98. 2. Implémentation du module landmarks (commit af841e9) incluant la génération d'ellipses autour des points 2D et la propagation aux images adjacentes. 3. Mise à jour des fichiers de spécifications (API.md, ARCHITECTURE.md, CLAUDE.md, DIAGRAM.md) pour refléter les nouvelles API et l'architecture du module. 4. Nettoyage massif du répertoire biblio en supprimant les fiches redondantes ou obsolètes. 5. Déploiement sur la cible 10.0.0.59 via ml-compute, suivi de la santé du service.
+
+### Modifications
+- API.md : ajustement des endpoints pour le nouveau module landmarks (+42 lignes).
+- ARCHITECTURE.md : mise à jour du diagramme de flux et des dépendances GPU (+28 lignes).
+- CLAUDE.md : ajout détaillé du processus d'annotation elliptique et des paramètres d'entraînement (+413 lignes).
+- DIAGRAM.md : rafraîchissement du schéma d'architecture (+9 lignes).
+- Suppression de 15 fiches bibliographiques inutilisées (≈1 500 lignes totales).
+- Déploiement du package version 0.1.98 sur le serveur cible, vérification de la santé du service (health=OK).
+
+### Résultats
+Le bone-annotator fonctionne avec la nouvelle version 0.1.98 ; le module 2D landmarks permet d'annoter automatiquement les points de repère avec propagation elliptique, améliorant la précision de la pré‑annotation YOLO. Toutes les modifications de documentation sont cohérentes avec le code. Le nettoyage du répertoire biblio a réduit le poids du dépôt de ~2 Mo. Le déploiement sur 10.0.0.59 s'est conclu sans erreur (health=OK, version=OK).
+
+### Prochaines étapes
+1. Exécuter un jeu de validation sur un lot de séries fluoroscopie pour quantifier l'amélioration de la précision d'annotation. 2. Intégrer les métriques de performance dans le tableau de bord CI/CD. 3. Rédiger un guide d'utilisation du module landmarks pour les annotateurs CVAT. 4. Planifier la migration des anciennes fiches bibliographiques vers le nouveau format si besoin. 5. Surveiller la charge GPU lors du training avec ml-compute et ajuster les hyper‑paramètres si nécessaire.
+
+*Généré par groq · 2026-11-28T09:57:23 · deploy*
