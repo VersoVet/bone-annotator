@@ -73,9 +73,17 @@ def detect_contour(
     largest = max(contours, key=cv2.contourArea)
     area = float(cv2.contourArea(largest))
 
-    # Simplify contour (reduce points)
-    epsilon = 0.005 * cv2.arcLength(largest, True)
+    # Simplify contour: target 15-40 control points
+    perimeter = cv2.arcLength(largest, True)
+    epsilon = 0.002 * perimeter
     approx = cv2.approxPolyDP(largest, epsilon, True)
+    # If too many points, increase epsilon; if too few, decrease
+    if len(approx) > 50:
+        epsilon = 0.004 * perimeter
+        approx = cv2.approxPolyDP(largest, epsilon, True)
+    elif len(approx) < 8:
+        epsilon = 0.001 * perimeter
+        approx = cv2.approxPolyDP(largest, epsilon, True)
 
     # Convert to absolute image coordinates
     points = []

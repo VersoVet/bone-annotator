@@ -30,7 +30,7 @@
         .badge-partial { background: #856404; color: #ffc107; }
         .badge-complete { background: #155724; color: #28a745; }
         .canvas-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; background: #1a1d23; position: relative; overflow: hidden; }
-        #frameCanvas { max-width: 100%; max-height: 100%; }
+        #frameCanvas { max-width: 100%; max-height: 100%; image-rendering: auto; }
         .canvas-info { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); padding: 4px 12px; border-radius: 12px; font-size: 11px; color: #aaa; }
         /* Key view markers on slider */
         .key-view-marks { position: absolute; top: 0; left: 0; right: 0; height: 4px; pointer-events: none; }
@@ -156,6 +156,8 @@
     // Zone resize state
     let resizing = null; // {lmId, corner: "tl"|"tr"|"bl"|"br", origRect: {x,y,w,h}}
     const HANDLE_SIZE = 8;
+    // Contour vertex editing
+    let draggingVertex = null; // {lmId, vertexIdx}
     // Type overrides: user can toggle point↔zone per landmark
     const typeOverrides = {}; // lmId → "point" | "zone"
 
@@ -510,13 +512,17 @@
     }
     function drawZone(x, y, w, h, color, label, selected, alpha=1.0, contour=null) {
         ctx.save(); ctx.globalAlpha = alpha;
-        ctx.strokeStyle = color; ctx.lineWidth = selected ? 3 : 2;
-        if (selected) { ctx.setLineDash([6,3]); } else { ctx.setLineDash([]); }
+        // Bounding box (dashed when has contour)
+        ctx.strokeStyle = color; ctx.lineWidth = selected ? 2 : 1;
+        ctx.setLineDash(contour ? [4,4] : (selected ? [6,3] : []));
         ctx.strokeRect(x, y, w, h);
-        ctx.fillStyle = color; ctx.globalAlpha = alpha * 0.15;
-        ctx.fillRect(x, y, w, h);
-        ctx.globalAlpha = alpha;
-        // Detected contour
+        // Bbox fill (subtle)
+        if (!contour) {
+            ctx.fillStyle = color; ctx.globalAlpha = alpha * 0.1;
+            ctx.fillRect(x, y, w, h);
+            ctx.globalAlpha = alpha;
+        }
+        // Contour polygon
         if (contour && contour.length > 2) {
             ctx.beginPath();
             ctx.moveTo(contour[0][0], contour[0][1]);
@@ -524,21 +530,30 @@
             ctx.closePath();
             ctx.strokeStyle = "#00ff88"; ctx.lineWidth = 2; ctx.setLineDash([]);
             ctx.stroke();
-            ctx.fillStyle = "#00ff88"; ctx.globalAlpha = alpha * 0.08;
+            ctx.fillStyle = "#00ff88"; ctx.globalAlpha = alpha * 0.1;
             ctx.fill();
             ctx.globalAlpha = alpha;
+            // Vertex control points (only when selected)
+            if (selected) {
+                for (let i = 0; i < contour.length; i++) {
+                    const [vx, vy] = contour[i];
+                    ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI*2);
+                    ctx.fillStyle = "#fff"; ctx.fill();
+                    ctx.strokeStyle = "#00ff88"; ctx.lineWidth = 1.5; ctx.stroke();
+                }
+            }
         }
         // Label
-        ctx.font = "bold 11px sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3;
-        ctx.setLineDash([]);
+        ctx.setLineDash([]); ctx.font = "bold 11px sans-serif"; ctx.textAlign = "left";
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3;
         ctx.strokeText(label, x+2, y-4); ctx.fillText(label, x+2, y-4);
         // Centroid cross
         const cx = x+w/2, cy = y+h/2;
         ctx.strokeStyle = color; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(cx-6,cy); ctx.lineTo(cx+6,cy); ctx.moveTo(cx,cy-6); ctx.lineTo(cx,cy+6); ctx.stroke();
-        // Resize handles (corners) when selected
+        // Resize handles on bbox corners (selected, no contour vertex drag active)
         if (selected) {
-            ctx.fillStyle = "#fff"; ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.setLineDash([]);
+            ctx.fillStyle = "#fff"; ctx.strokeStyle = color; ctx.lineWidth = 1;
             const hs = HANDLE_SIZE;
             for (const [hx, hy] of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]]) {
                 ctx.fillRect(hx-hs/2, hy-hs/2, hs, hs);
@@ -561,6 +576,19 @@
             if (d < bestDist) { bestDist = d; best = lm.id; }
         }
         return best;
+    }
+    function findContourVertex(mx, my, threshold=8) {
+        // Check if mouse is near a vertex of the selected zone's contour
+        const lm = catalog[selectedLmIdx];
+        if (!lm) return null;
+        const lms = getLandmarksForFrame();
+        const pt = lms[lm.id];
+        if (!pt || !pt.contour || pt.contour.length < 3) return null;
+        for (let i = 0; i < pt.contour.length; i++) {
+            const [vx, vy] = pt.contour[i];
+            if (Math.hypot(mx-vx, my-vy) < threshold) return {lmId: lm.id, vertexIdx: i};
+        }
+        return null;
     }
     function findZoneCorner(mx, my) {
         // Check if mouse is on a resize handle of the selected zone
@@ -622,7 +650,14 @@
         if (!currentAcq || !catalog.length) return;
         const {x, y} = canvasCoords(e);
 
-        // Check resize handles on selected zone first
+        // Check contour vertex drag first (highest priority)
+        const vtx = findContourVertex(x, y);
+        if (vtx) {
+            draggingVertex = vtx;
+            return;
+        }
+
+        // Check resize handles on selected zone
         const corner = findZoneCorner(x, y);
         if (corner) {
             resizing = corner;
@@ -649,6 +684,16 @@
 
     canvas.addEventListener("mousemove", e => {
         const {x, y} = canvasCoords(e);
+        // Dragging contour vertex
+        if (draggingVertex) {
+            const kv = ensureKeyView();
+            const pt = annotations.key_views[kv].landmarks[draggingVertex.lmId];
+            if (pt && pt.contour && pt.contour[draggingVertex.vertexIdx]) {
+                pt.contour[draggingVertex.vertexIdx] = [x, y];
+                draw();
+            }
+            return;
+        }
         // Resizing zone corner
         if (resizing) {
             const kv = ensureKeyView();
@@ -684,18 +729,46 @@
         // Drawing zone
         if (drawingZone) { drawingZone.x1 = x; drawingZone.y1 = y; draw(); return; }
         // Cursor style
-        const corner = findZoneCorner(x, y);
-        if (corner) {
-            const cursors = {tl:"nwse-resize",tr:"nesw-resize",bl:"nesw-resize",br:"nwse-resize"};
-            canvas.style.cursor = cursors[corner.corner];
+        const vtxHover = findContourVertex(x, y);
+        if (vtxHover) {
+            canvas.style.cursor = "move";
         } else {
-            const nearId = findNearestLandmark(x, y);
-            canvas.style.cursor = nearId ? "grab" : "crosshair";
+            const corner = findZoneCorner(x, y);
+            if (corner) {
+                const cursors = {tl:"nwse-resize",tr:"nesw-resize",bl:"nesw-resize",br:"nwse-resize"};
+                canvas.style.cursor = cursors[corner.corner];
+            } else {
+                const nearId = findNearestLandmark(x, y);
+                canvas.style.cursor = nearId ? "grab" : "crosshair";
+            }
+        }
+    });
+
+    // Right-click on contour vertex → delete it
+    canvas.addEventListener("contextmenu", e => {
+        if (!currentAcq) return;
+        const {x, y} = canvasCoords(e);
+        const vtx = findContourVertex(x, y);
+        if (vtx) {
+            e.preventDefault();
+            const kv = ensureKeyView();
+            const pt = annotations.key_views[kv].landmarks[vtx.lmId];
+            if (pt && pt.contour && pt.contour.length > 3) {
+                pt.contour.splice(vtx.vertexIdx, 1);
+                draw();
+                toast("Vertex supprime (" + pt.contour.length + " restants)");
+            }
         }
     });
 
     canvas.addEventListener("mouseup", e => {
         const {x, y} = canvasCoords(e);
+        // Finish vertex drag
+        if (draggingVertex) {
+            draggingVertex = null;
+            draw();
+            return;
+        }
         // Finish resize
         if (resizing) {
             const lmId = resizing.lmId;
