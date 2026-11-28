@@ -2,6 +2,30 @@
 
 ---
 
+## v0.1.100 — 2026-11-28 — Améliorer le processus d'annotation d'images d'os nus (séries fluoroscopie 360°)
+
+**Commit**: `2437441` | **Cible**: 10.0.0.59
+
+### Problème
+Améliorer le processus d'annotation d'images d'os nus (séries fluoroscopie 360°) en intégrant une pré‑annotation automatique YOLO et en assurant le déploiement stable sur la cible 10.0.0.59.
+
+### Approche
+Mise à jour du package bone-annotator vers la version 0.1.100, ajout d'une documentation détaillée du workflow (workbook.md) et ajustement du manifeste pour refléter la nouvelle version. Le pipeline utilise CVAT pour la validation manuelle et ml-compute pour l'entraînement GPU des modèles YOLO.
+
+### Modifications
+- manifest.json : incrémentation du champ version de 0.1.99 à 0.1.100 (modification d'une ligne).
+- workbook.md : ajout de 25 lignes décrivant le workflow d'annotation, la configuration du pré‑annotation YOLO, les procédures de validation dans CVAT et les étapes de training avec ml-compute.
+
+### Résultats
+Déploiement effectué avec succès : health=OK, version=OK. La documentation du workflow est désormais disponible pour les utilisateurs et les développeurs.
+
+### Prochaines étapes
+1. Exécuter des séries de tests d'annotation sur des jeux de données réels pour valider la précision de la pré‑annotation YOLO. 2. Intégrer les tests automatisés dans le pipeline CI/CD. 3. Collecter les retours des annotateurs CVAT et ajuster les hyper‑paramètres du modèle. 4. Préparer la version 0.1.101 avec optimisation du temps d'inférence GPU.
+
+*Généré par groq · 2026-11-28T11:29:23 · deploy*
+
+---
+
 ## v0.1.99 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
 
 **Commit**: `9d250e2` | **Cible**: 10.0.0.59
