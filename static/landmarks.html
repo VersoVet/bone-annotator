@@ -929,6 +929,43 @@
         draw();
     });
 
+    // === DOUBLE-CLICK: add vertex on contour edge ===
+    canvas.addEventListener("dblclick", e => {
+        if (!currentAcq || !catalog.length) return;
+        const {x, y} = canvasCoords(e);
+        const lm = catalog[selectedLmIdx];
+        if (!lm) return;
+        const kv = ensureKeyView();
+        const pt = (annotations.key_views[kv].landmarks || {})[lm.id];
+        if (!pt || !pt.contour || pt.contour.length < 3) return;
+
+        // Find nearest edge segment
+        let bestDist = 20, bestIdx = -1;
+        const c = pt.contour;
+        for (let i = 0; i < c.length; i++) {
+            const [ax, ay] = c[i];
+            const [bx, by] = c[(i + 1) % c.length];
+            const d = distToSegment(x, y, ax, ay, bx, by);
+            if (d < bestDist) { bestDist = d; bestIdx = i; }
+        }
+        if (bestIdx >= 0) {
+            // Insert new point after bestIdx
+            pt.contour.splice(bestIdx + 1, 0, [x, y]);
+            selectedVertex = {lmId: lm.id, vertexIdx: bestIdx + 1};
+            draw();
+            toast("Vertex ajoute (" + pt.contour.length + " points)");
+        }
+    });
+
+    function distToSegment(px, py, ax, ay, bx, by) {
+        const dx = bx - ax, dy = by - ay;
+        const len2 = dx * dx + dy * dy;
+        if (len2 < 1) return Math.hypot(px - ax, py - ay);
+        let t = ((px - ax) * dx + (py - ay) * dy) / len2;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+    }
+
     // === SAVE / PROPAGATE / DELETE ===
     async function saveAnnotations() {
         if (!currentAcq || !annotations) return;

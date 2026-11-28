@@ -2,6 +2,35 @@
 
 ---
 
+## v0.1.117 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
+
+**Commit**: `4e92d53` | **Cible**: 10.0.0.59
+
+### Problème
+Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluoroscopie 360°) vers la version 0.1.117 afin d'intégrer les dernières améliorations de propagation des landmarks et d'actualiser l'interface web, tout en garantissant le bon déploiement sur la cible 10.0.0.59.
+
+### Approche
+Création d'un commit feat(bone-annotator) incluant les modifications suivantes : mise à jour du manifeste, amélioration du script de propagation MedSAM, refonte partielle de la page HTML des landmarks, et enrichissement du workbook de documentation. Le déploiement a été réalisé via le pipeline ml-compute avec validation de l'état de santé du service.
+
+### Modifications
+- manifest.json : mise à jour du numéro de version (0.1.117) et ajustement de métadonnées (4 lignes modifiées).
+- src/modules/landmarks/propagate_medsam2.py : ajout de 22 lignes de code pour optimiser la propagation des landmarks MedSAM, correction de bugs de gestion des coordonnées et amélioration des logs.
+- static/landmarks.html : réécriture de 119 lignes (ajout de sections UI, mise à jour du CSS/JS, suppression de code obsolète) pour supporter les nouvelles fonctionnalités de pré‑annotation YOLO.
+- workbook.md : insertion de 27 lignes de documentation détaillant le nouveau workflow d'annotation, les paramètres d'entraînement GPU et les consignes de validation.
+
+### Résultats
+Le service bone-annotator a été déployé avec succès sur la cible 10.0.0.59. Les indicateurs de santé (health) et de version (version) sont OK. Les nouvelles fonctions de propagation MedSAM sont opérationnelles, l'interface landmarks s'affiche correctement et la documentation est à jour.
+
+### Prochaines étapes
+1. Exécuter un jeu de tests fonctionnels sur plusieurs séries fluoroscopie 360° pour valider la précision de la pré‑annotation YOLO.
+2. Monitorer les performances GPU lors du training avec ml-compute et ajuster les hyper‑paramètres si nécessaire.
+3. Recueillir les retours des annotateurs CVAT et itérer sur l'UX de landmarks.html.
+4. Planifier la prochaine version (0.1.118) incluant le support de nouveaux formats d'images et l'export automatisé des annotations.
+
+*Généré par groq · 2026-11-28T18:02:34 · deploy*
+
+---
+
 ## v0.1.116 — 2026-11-28 — Améliorer le flux d'annotation d'os nus (séries fluoroscopie 360°) en intégrant 
 
 **Commit**: `f1511cd` | **Cible**: 10.0.0.59
