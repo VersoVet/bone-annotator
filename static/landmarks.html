@@ -135,6 +135,21 @@
         .formula-detail { color: #888; font-size: 11px; }
         .formula-missing-lm { color: #dc3545; font-size: 11px; }
 
+        /* === CACHE BAR === */
+        .cachebar {
+            height: 16px; background: #1a1d23; border-radius: 8px; overflow: hidden;
+            position: relative; min-width: 140px; flex: 1;
+        }
+        .cachebar > i {
+            display: block; height: 100%; width: 0; background: #e67e22;
+            transition: width .3s; border-radius: 8px;
+        }
+        .cachebar > .lbl {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            font-size: 9px; line-height: 16px; text-align: center; color: #ccc;
+            white-space: nowrap; overflow: hidden;
+        }
+
         /* === TOAST === */
         .toast {
             position: fixed; bottom: 20px; right: 20px; padding: 10px 20px;
@@ -174,6 +189,10 @@
             <span id="currentAcq" style="font-size:13px;color:#aaa;">Aucune acquisition</span>
             <span class="sep">|</span>
             <span id="currentBoneInfo" style="font-size:12px;color:#666;"></span>
+            <div class="cachebar" id="cacheBar" style="display:none;">
+                <i id="cacheFill"></i>
+                <span class="lbl" id="cacheBarLbl"></span>
+            </div>
         </div>
 
         <!-- TABS -->
@@ -232,7 +251,6 @@
     "use strict";
 
     // === CONFIG ===
-    const BONE_ROTATION_URL = "/api/calibration";  // proxied through bone-rotation :9474
     const ROTATION_PROXY = "http://10.0.0.59:9474";
     const BASE = "/api/landmarks";
 
@@ -248,6 +266,8 @@
     let verifyFrame = 0;
     let frameImage = new Image();
     let imageLoaded = false;
+    let prefetchTimer = null;
+    let cacheReady = false;
 
     const canvas = document.getElementById("frameCanvas");
     const ctx = canvas.getContext("2d");
@@ -400,6 +420,10 @@
         renderPalette();
         loadFormulas(boneType, region.toUpperCase());
         loadCurrentView();
+
+        // Start background prefetch for all frames
+        const totalFrames = currentAcq.frame_count || 900;
+        startPrefetch(acqId, totalFrames);
     }
 
     // === PALETTE ===
@@ -469,9 +493,9 @@
     function loadFrame(frameIdx) {
         if (!currentAcq) return;
         imageLoaded = false;
-        const url = `${ROTATION_PROXY}/api/calibration/${currentAcq.id}/frame/${frameIdx}`;
+        // Use local cache proxy (fetches from bone-rotation on miss)
+        const url = `${BASE}/preview/${currentAcq.id}/frame/${frameIdx}?v=${Date.now()}`;
         frameImage = new Image();
-        frameImage.crossOrigin = "anonymous";
         frameImage.onload = () => {
             imageLoaded = true;
             canvas.width = frameImage.naturalWidth || 800;
@@ -490,6 +514,69 @@
         };
         frameImage.src = url;
         updateCanvasInfo(frameIdx);
+    }
+
+    // === CACHE PREFETCH ===
+    function updateCacheBar(pct, label) {
+        const bar = document.getElementById("cacheBar");
+        bar.style.display = "";
+        document.getElementById("cacheFill").style.width = pct + "%";
+        document.getElementById("cacheBarLbl").textContent = label;
+    }
+
+    async function startPrefetch(acqId, totalFrames) {
+        if (prefetchTimer) { clearInterval(prefetchTimer); prefetchTimer = null; }
+        cacheReady = false;
+        updateCacheBar(0, "Mise en cache...");
+
+        try {
+            await api(`${BASE}/preview/${acqId}/prefetch`, {
+                method: "POST",
+                body: JSON.stringify({ total_frames: totalFrames }),
+            });
+        } catch (e) {
+            updateCacheBar(0, "Erreur: " + e.message);
+            cacheReady = true;
+            return;
+        }
+
+        const poll = async () => {
+            if (!currentAcq || currentAcq.id !== acqId) {
+                clearInterval(prefetchTimer);
+                return;
+            }
+            try {
+                const st = await api(`${BASE}/preview/${acqId}/prefetch`);
+                const pct = st.pct || 0;
+                const done = st.done || 0;
+                const total = st.total || "?";
+
+                if (pct >= 5 && !cacheReady) {
+                    cacheReady = true;
+                }
+
+                if (st.status === "ready") {
+                    const t = st.elapsed_s ? ` en ${st.elapsed_s}s` : "";
+                    updateCacheBar(100, `Cache pret ${done}/${total}${t}`);
+                    clearInterval(prefetchTimer);
+                    prefetchTimer = null;
+                    cacheReady = true;
+                    return;
+                }
+                if (st.status === "error") {
+                    updateCacheBar(pct, "Erreur: " + (st.error || "?"));
+                    clearInterval(prefetchTimer);
+                    prefetchTimer = null;
+                    cacheReady = true;
+                    return;
+                }
+
+                updateCacheBar(pct, `Mise en cache ${done}/${total} (${pct.toFixed(0)}%)`);
+            } catch (e) { /* ignore poll errors */ }
+        };
+
+        await poll();
+        prefetchTimer = setInterval(poll, totalFrames <= 100 ? 400 : 800);
     }
 
     function updateCanvasInfo(frameIdx) {

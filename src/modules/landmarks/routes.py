@@ -4,12 +4,15 @@ Provides endpoints for catalog lookup, CRUD operations on landmark
 annotations, propagation, and coverage reporting.
 """
 
+import asyncio
 import logging
 from typing import Any
 
 import httpx
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import Response
 
+from src.modules.landmarks import preview_cache
 from src.modules.landmarks.catalog import get_catalog, get_supported_bones
 from src.modules.landmarks.service import (
     get_coverage_summary,
@@ -111,6 +114,52 @@ async def formula_status(bone_type: str, region: str) -> dict[str, Any]:
         "available_landmarks": list(available_ids),
         "formulas": formulas,
     }
+
+
+# --- Cache routes (before dynamic /{acq_id}) ---
+
+
+@router.get("/preview/{acq_id}/frame/{idx}")
+async def preview_frame(acq_id: str, idx: int) -> Response:
+    """Serve a cached preview frame, fetching from bone-rotation on miss.
+
+    Args:
+        acq_id: Acquisition identifier.
+        idx: Frame index.
+    """
+    data = await asyncio.to_thread(preview_cache.fetch_frame, acq_id, idx)
+    if data is None:
+        raise HTTPException(404, "Frame not available")
+    cached = preview_cache.get_cached_frame(acq_id, idx) is not None
+    return Response(
+        content=data,
+        media_type="image/jpeg",
+        headers={"X-Cache": "HIT" if cached else "MISS", "Cache-Control": "no-cache"},
+    )
+
+
+@router.post("/preview/{acq_id}/prefetch")
+async def start_prefetch(acq_id: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Start background prefetch of all frames for an acquisition.
+
+    Args:
+        acq_id: Acquisition identifier.
+        body: Optional body with total_frames.
+    """
+    total = 900
+    if body and "total_frames" in body:
+        total = int(body["total_frames"])
+    return preview_cache.start_prefetch(acq_id, total)
+
+
+@router.get("/preview/{acq_id}/prefetch")
+async def prefetch_status(acq_id: str) -> dict[str, Any]:
+    """Get prefetch job progress.
+
+    Args:
+        acq_id: Acquisition identifier.
+    """
+    return preview_cache.job_status(acq_id)
 
 
 # --- Dynamic routes with path params ---

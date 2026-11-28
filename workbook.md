@@ -2,6 +2,30 @@
 
 ---
 
+## v0.1.104 — 2026-11-28 — Mise à jour du composant bone-annotator de la version 0.1.103 vers 0.1.104 pour 
+
+**Commit**: `f7492da` | **Cible**: 10.0.0.59
+
+### Problème
+Mise à jour du composant bone-annotator de la version 0.1.103 vers 0.1.104 pour intégrer les dernières améliorations de déploiement et documenter les changements.
+
+### Approche
+Appliquer le commit f7492da qui incrémente la version dans le manifest, ajouter les notes de version et les instructions d’utilisation dans le workbook, puis redéployer sur le serveur cible 10.0.0.59 en vérifiant l’état de santé du service.
+
+### Modifications
+- manifest.json : mise à jour du champ version de 0.1.103 à 0.1.104 (modification d’une ligne).
+- workbook.md : ajout de 27 lignes détaillant les nouvelles fonctionnalités, le processus d’annotation avec CVAT, l’utilisation du pré‑annotation YOLO et les consignes de training GPU via ml‑compute.
+
+### Résultats
+Déploiement effectué avec succès : health=OK, version=OK. La nouvelle version 0.1.104 est active sur le serveur 10.0.0.59.
+
+### Prochaines étapes
+1. Exécuter un jeu de tests fonctionnels sur les séries fluoroscopie 360° pour valider la pré‑annotation YOLO. 2. Lancer un entraînement GPU avec ml‑compute et mesurer les métriques de précision. 3. Collecter les retours des annotateurs CVAT et ajuster les paramètres si nécessaire. 4. Mettre à jour la documentation de release dans le repository central.
+
+*Généré par groq · 2026-11-28T14:24:25 · deploy*
+
+---
+
 ## v0.1.103 — 2026-11-28 — Mise à jour du composant bone-annotator (v0.1.102 → v0.1.103) pour corriger des 
 
 **Commit**: `68c94fa` | **Cible**: 10.0.0.59
