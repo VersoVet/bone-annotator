@@ -381,18 +381,59 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
 }
 
 
+GENERIC_LANDMARKS: list[LandmarkDef] = [
+    {
+        "id": "proximal_tip",
+        "type": "point",
+        "label": "Proximal tip",
+        "color": "#FF4444",
+        "description": "Extremite proximale",
+        "typical_visibility": [0, 90, 180, 270],
+    },
+    {
+        "id": "distal_tip",
+        "type": "point",
+        "label": "Distal tip",
+        "color": "#FF8800",
+        "description": "Extremite distale",
+        "typical_visibility": [0, 90, 180, 270],
+    },
+    {
+        "id": "diaphysis_mid",
+        "type": "zone",
+        "label": "Diaphysis mid",
+        "color": "#4444FF",
+        "description": "Zone mediane de la diaphyse",
+        "typical_visibility": [0, 90, 180, 270],
+    },
+    {
+        "id": "widest_point",
+        "type": "point",
+        "label": "Widest point",
+        "color": "#44FF44",
+        "description": "Point le plus large",
+        "typical_visibility": [0, 90, 180, 270],
+    },
+]
+
+
 def get_catalog(bone_type: str, region: str) -> list[LandmarkDef]:
     """Return the landmark catalog for a bone type and region.
+
+    Returns specific catalog if available, otherwise generic landmarks.
 
     Args:
         bone_type: Bone type (e.g. 'scapula', 'humerus').
         region: Anatomical region (e.g. 'PROXIMAL').
 
     Returns:
-        List of landmark definitions. Empty if no catalog found.
+        List of landmark definitions. Generic fallback if no specific catalog.
     """
     bone_cat = CATALOGS.get(bone_type.lower(), {})
-    return bone_cat.get(region.upper(), [])
+    specific = bone_cat.get(region.upper(), [])
+    if specific:
+        return specific
+    return GENERIC_LANDMARKS
 
 
 def get_landmark_ids(bone_type: str, region: str) -> list[str]:

@@ -40,9 +40,12 @@ class TestCatalog:
         assert len(get_catalog("Scapula", "proximal")) == 8
         assert len(get_catalog("HUMERUS", "Proximal")) == 5
 
-    def test_unknown_bone_returns_empty(self) -> None:
-        """Unknown bone type should return empty list."""
-        assert get_catalog("tibia", "PROXIMAL") == []
+    def test_unknown_bone_returns_generic(self) -> None:
+        """Unknown bone type should return generic landmarks."""
+        cat = get_catalog("tibia", "PROXIMAL")
+        assert len(cat) >= 3
+        ids = [lm["id"] for lm in cat]
+        assert "proximal_tip" in ids
 
     def test_landmark_ids_ordered(self) -> None:
         """Landmark IDs should be in catalog order."""

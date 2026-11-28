@@ -2,6 +2,38 @@
 
 ---
 
+## v0.1.109 — 2026-11-28 — Mise à jour 0.1.108 → 0.1.109
+
+**Commit**: `a69a672` | **Cible**: 10.0.0.59
+
+### Problème
+Mise à jour 0.1.108 → 0.1.109
+
+### Approche
+Voir commits ci-dessous.
+
+### Modifications
+- biblio/fiches/4UT3UFTD.md        |  92 +++++++++++++
+- biblio/fiches/4V528IZJ.md        | 133 ++++++++++++++++++
+- biblio/fiches/4V5M65Q7.md        | 118 ++++++++++++++++
+- biblio/fiches/4X67KRGV.md        |  54 ++++++++
+- biblio/fiches/4XEZ4ZF2.md        |  70 ++++++++++
+- biblio/fiches/529QI4QC.md        | 195 ++++++++++++++++++++++++++
+- biblio/fiches/52TAPA8H.md        |  98 ++++++++++++++
+- biblio/fiches/56WIZBZT.md        |  96 +++++++++++++
+- biblio/fiches/57HETKUK.md        |  94 +++++++++++++
+- biblio/fiches/5BUU522P.md        | 172 +++++++++++++++++++++++
+
+### Résultats
+Health: OK, Version: OK
+
+### Prochaines étapes
+
+
+*Généré par fallback · 2026-11-28T16:54:37 · deploy*
+
+---
+
 ## v0.1.108 — 2026-11-28 — Mise à jour 0.1.107 → 0.1.108
 
 **Commit**: `74ea823` | **Cible**: 10.0.0.59

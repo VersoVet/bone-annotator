@@ -71,6 +71,7 @@
         .toast.show { opacity: 1; }
         .toast.ok { background: #155724; color: #d4edda; }
         .toast.err { background: #721c24; color: #f8d7da; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -201,36 +202,87 @@
     }
     function isKeyViewFrame() { return currentKeyView() !== null; }
 
-    // === ACQUISITIONS ===
+    // === ACQUISITIONS (dynamic index) ===
+    let coverageMap = {};
+    let scanPollTimer = null;
+
     async function loadAcquisitions() {
+        const header = document.querySelector(".sidebar-header h2");
+        header.innerHTML = 'Acquisitions <span id="scanSpinner" style="display:none;color:#e67e22;">&#8635;</span>';
+
+        // Load index (returns cache + triggers background scan)
+        let index;
         try {
-            const supported = await api(BASE + "/catalog/supported");
-            supportedCombos.clear();
-            for (const bone of supported) for (const r of bone.regions) supportedCombos.add(bone.bone_type+"/"+r);
-        } catch(e) {}
-        try {
-            const raw = await api("/api/bonestore/acquisitions");
-            const list = raw.acquisitions || raw;
-            acquisitions = list.map(a => ({...a, bone_type:(a.bone_type||"").toLowerCase(), region:(a.region||"").toUpperCase()}));
-        } catch(e) { acquisitions = []; }
-        let coverage = [];
-        try { coverage = await api(BASE+"/coverage"); } catch(e) {}
-        const coverageMap = {};
-        for (const c of coverage) coverageMap[c.acq_id] = c;
-        const bones = [...new Set(acquisitions.map(a=>a.bone_type))];
-        const regions = [...new Set(acquisitions.map(a=>a.region))];
+            index = await api(BASE + "/acquisitions");
+        } catch(e) {
+            console.error("Failed to load acquisitions:", e);
+            index = {acquisitions: [], bone_types: [], scanning: false};
+        }
+        applyIndex(index);
+
+        // If scanning, poll for completion
+        if (index.scanning) {
+            showScanSpinner(true);
+            pollScanDone();
+        }
+    }
+
+    function applyIndex(index) {
+        const list = index.acquisitions || [];
+        acquisitions = list.map(a => ({...a, bone_type:(a.bone_type||"").toLowerCase(), region:(a.region||"").toUpperCase()}));
+
+        // All combos from BoneStore are supported (generic fallback in catalog)
+        supportedCombos.clear();
+        for (const bt of (index.bone_types || [])) {
+            for (const r of bt.regions) supportedCombos.add(bt.bone_type+"/"+r);
+        }
+
+        // Populate filters from actual data
+        const bones = [...new Set(acquisitions.map(a=>a.bone_type))].sort();
+        const regions = [...new Set(acquisitions.map(a=>a.region))].sort();
         const fb = document.getElementById("filterBone"), fr = document.getElementById("filterRegion");
         fb.innerHTML = '<option value="">Tous os</option>' + bones.map(b=>`<option value="${b}">${b}</option>`).join("");
         fr.innerHTML = '<option value="">Toutes regions</option>' + regions.map(r=>`<option value="${r}">${r}</option>`).join("");
-        renderAcqList(coverageMap);
-        fb.onchange = fr.onchange = () => renderAcqList(coverageMap);
+        renderAcqList();
+        fb.onchange = fr.onchange = () => renderAcqList();
+
+        // Load coverage in background
+        api(BASE+"/coverage").then(cov => { coverageMap = {}; for (const c of cov) coverageMap[c.acq_id] = c; renderAcqList(); }).catch(()=>{});
     }
-    function renderAcqList(coverageMap) {
+
+    function showScanSpinner(show) {
+        const sp = document.getElementById("scanSpinner");
+        if (sp) {
+            sp.style.display = show ? "inline" : "none";
+            if (show) sp.style.animation = "spin 1s linear infinite";
+        }
+    }
+
+    async function pollScanDone() {
+        if (scanPollTimer) clearInterval(scanPollTimer);
+        scanPollTimer = setInterval(async () => {
+            try {
+                const st = await api(BASE + "/acquisitions/status");
+                if (!st.scanning) {
+                    clearInterval(scanPollTimer); scanPollTimer = null;
+                    showScanSpinner(false);
+                    // Reload fresh index
+                    const fresh = await api(BASE + "/acquisitions");
+                    const oldCount = acquisitions.length;
+                    applyIndex(fresh);
+                    if (acquisitions.length !== oldCount) {
+                        toast(`Index MAJ: ${acquisitions.length} acquisitions`);
+                    }
+                }
+            } catch(e) {}
+        }, 2000);
+    }
+
+    function renderAcqList() {
         const fb = document.getElementById("filterBone").value, fr = document.getElementById("filterRegion").value;
         let filtered = acquisitions;
         if (fb) filtered = filtered.filter(a=>a.bone_type===fb);
         if (fr) filtered = filtered.filter(a=>a.region===fr);
-        filtered = filtered.filter(a=>supportedCombos.has(a.bone_type+"/"+a.region));
         const list = document.getElementById("acqList");
         list.innerHTML = filtered.map(a => {
             const c = coverageMap[a.id]||{}, st = c.status||"none";

@@ -1,6 +1,6 @@
 {
   "name": "bone-annotator",
-  "version": "0.1.109",
+  "version": "0.1.110",
   "core": {
     "name": "bone-annotator",
     "type": "python",

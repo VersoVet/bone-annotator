@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 
 from src.modules.landmarks import preview_cache
+from src.modules.landmarks.acq_index import get_index, is_scanning
 from src.modules.landmarks.catalog import get_catalog, get_supported_bones
 from src.modules.landmarks.contour import detect_contour
 from src.modules.landmarks.service import (
@@ -30,6 +31,22 @@ BONE_METRICS_URL = "http://10.0.0.59:9472"
 
 
 # --- Static routes FIRST (before /{acq_id} catch-all) ---
+
+
+@router.get("/acquisitions")
+async def acquisitions_index(refresh: bool = False) -> dict[str, Any]:
+    """Get cached acquisition index with background refresh.
+
+    Args:
+        refresh: Force synchronous rescan.
+    """
+    return await asyncio.to_thread(get_index, refresh)
+
+
+@router.get("/acquisitions/status")
+async def acquisitions_scan_status() -> dict[str, Any]:
+    """Check if a background scan is in progress."""
+    return {"scanning": is_scanning()}
 
 
 @router.get("/catalog/supported")
