@@ -18,20 +18,26 @@ router = APIRouter(prefix="/api/sam", tags=["sam"])
 
 
 def _load_sam_config() -> dict[str, Any]:
-    """Load SAM config from sources.yaml."""
+    """Load SAM/MedSAM2 config from sources.yaml.
+
+    SAM has been replaced by MedSAM2. Falls back to MedSAM2 URL.
+    """
     config_path = Path(__file__).parent.parent.parent.parent / "config" / "sources.yaml"
     try:
         with open(config_path) as f:
             config = yaml.safe_load(f)
-        return config.get("sam", {})
+        # Prefer medsam2 config (SAM is deprecated)
+        medsam2 = config.get("medsam2", {})
+        sam = config.get("sam", {})
+        return {**sam, **medsam2}
     except Exception:
         logger.warning("Cannot load SAM config, using defaults")
         return {}
 
 
 _sam_config = _load_sam_config()
-SAM_GPU_URL = _sam_config.get("gpu_direct", "http://10.0.0.73:9470")
-SAM_DEFAULT_MODEL = _sam_config.get("default_model", "vit_b")
+SAM_GPU_URL = _sam_config.get("gpu_direct", "http://10.0.0.73:9473")
+SAM_DEFAULT_MODEL = _sam_config.get("default_model", "MedSAM2_latest")
 
 
 class SwitchModelRequest(BaseModel):

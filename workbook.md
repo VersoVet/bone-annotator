@@ -2,6 +2,35 @@
 
 ---
 
+## v0.1.114 — 2026-11-28 — Le processus d'annotation d'images d'os nus (séries fluoroscopie 360°) nécessite
+
+**Commit**: `1ac7a98` | **Cible**: 10.0.0.59
+
+### Problème
+Le processus d'annotation d'images d'os nus (séries fluoroscopie 360°) nécessite une pré‑annotation automatisée fiable via YOLO et une interface CVAT améliorée. La version 0.1.113 ne supportait pas le déploiement simplifié ni la documentation à jour, ce qui ralentissait le flux de travail et la reproductibilité.
+
+### Approche
+Mise à jour du package bone-annotator vers la version 0.1.114 en intégrant les changements de déploiement, en enrichissant l'interface landmarks.html et en complétant la documentation workbook.md. Le commit « feat(bone-annotator): mise à jour [deploy v0.1.114] » a été appliqué, suivi d'un test de santé du déploiement sur la cible 10.0.0.59.
+
+### Modifications
+- manifest.json : incrément du numéro de version (0.1.113 → 0.1.114) et ajustement mineur du champ de description.
+- static/landmarks.html : ajout de 108 lignes de code UI (nouveaux contrôles, affichage des points de repère, amélioration du CSS) et suppression de 2 lignes obsolètes.
+- workbook.md : insertion de 26 lignes de documentation détaillant le workflow d'annotation, les paramètres YOLO et les étapes de déploiement.
+
+### Résultats
+Déploiement effectué avec succès sur la cible 10.0.0.59 : état de santé OK, version reconnue comme 0.1.114. L'interface landmarks.html est fonctionnelle, la documentation est à jour, et le package est prêt pour l'intégration du pipeline de pré‑annotation YOLO via ml-compute.
+
+### Prochaines étapes
+1. Valider la pré‑annotation YOLO sur un jeu de test fluoroscopie 360°.
+2. Configurer le training GPU avec ml-compute et mesurer les performances.
+3. Recueillir les retours des annotateurs CVAT et ajuster l'UI si nécessaire.
+4. Automatiser les tests d'intégration et de santé post‑déploiement.
+5. Planifier la version 0.1.115 avec optimisation du modèle et correction de bugs éventuels.
+
+*Généré par groq · 2026-11-28T17:45:30 · deploy*
+
+---
+
 ## v0.1.113 — 2026-11-28 — Améliorer le flux d'annotation d'os nus (séries fluoroscopie 360°) en intégrant 
 
 **Commit**: `a52625e` | **Cible**: 10.0.0.59
