@@ -145,6 +145,7 @@ def _mask_to_contour(mask_data: str, mask_format: str = "png") -> dict[str, Any]
         "area_px": round(area, 1),
         "cx": cx,
         "cy": cy,
+        "occluded": False,
     }
 
 
@@ -201,13 +202,17 @@ def _run_propagation(
     seed_mask_b64 = _mask_to_png_b64(seed_mask)
 
     # Store seed
+    seed_area = float(cv2.contourArea(np.array(contour, dtype=np.int32)))
     results[seed_frame] = {
         "contour": contour,
-        "area_px": float(cv2.contourArea(np.array(contour, dtype=np.int32))),
+        "area_px": seed_area,
         "cx": int(np.mean([p[0] for p in contour])),
         "cy": int(np.mean([p[1] for p in contour])),
+        "occluded": False,
+        "confidence": 1.0,
+        "drift": 0.0,
     }
-    _set_job(job_id, done=1, results=results)
+    _set_job(job_id, done=1, results=results, seed_area=seed_area)
 
     try:
         with httpx.Client(timeout=300.0) as client:
@@ -281,13 +286,33 @@ def _run_propagation(
                         fps,
                     )
 
-                    # Extract contours from masks
+                    # Extract contours from masks + detect occlusion
                     for i, (frame_idx, mask_data) in enumerate(zip(indices, masks)):
                         if frame_idx == seed_frame:
                             continue
                         result = _mask_to_contour(mask_data, mask_fmt)
                         if result:
+                            # Compute drift vs seed area
+                            drift = abs(result["area_px"] - seed_area) / seed_area if seed_area > 0 else 0
+                            result["drift"] = round(drift, 3)
+                            # Occluded if area drops below 25% of seed
+                            if result["area_px"] < seed_area * 0.25:
+                                result["occluded"] = True
+                                result["confidence"] = 0.0
+                            else:
+                                result["confidence"] = round(max(0, 1.0 - drift), 2)
                             results[frame_idx] = result
+                        else:
+                            # No contour detected → occluded
+                            results[frame_idx] = {
+                                "contour": [],
+                                "area_px": 0,
+                                "cx": 0,
+                                "cy": 0,
+                                "occluded": True,
+                                "confidence": 0.0,
+                                "drift": 1.0,
+                            }
 
                     done = len(results)
                     _set_job(job_id, done=done, results=results)

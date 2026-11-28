@@ -243,6 +243,32 @@ async def propagated_zone_frame(acq_id: str, lm_id: str, idx: int) -> dict[str, 
     return {"frame_idx": idx, **result}
 
 
+@router.post("/preview/{acq_id}/propagate-zone/{lm_id}/resume")
+async def resume_propagation(
+    acq_id: str,
+    lm_id: str,
+    body: dict[str, Any],
+) -> dict[str, Any]:
+    """Resume propagation from a user-corrected frame.
+
+    The user corrects a contour at a specific frame, and propagation
+    restarts from that frame onward.
+
+    Args:
+        acq_id: Acquisition identifier.
+        lm_id: Landmark identifier.
+        body: {frame_idx, contour, total_frames, img_w, img_h}.
+    """
+    return start_medsam2_propagation(
+        acq_id,
+        lm_id,
+        seed_frame=int(body["frame_idx"]),
+        contour=body["contour"],
+        total_frames=int(body.get("total_frames", 900)),
+        img_size=(int(body.get("img_w", 448)), int(body.get("img_h", 448))),
+    )
+
+
 @router.post("/preview/{acq_id}/prefetch")
 async def start_prefetch(acq_id: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
     """Start background prefetch of all frames for an acquisition.

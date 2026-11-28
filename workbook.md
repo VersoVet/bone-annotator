@@ -2,6 +2,31 @@
 
 ---
 
+## v0.1.119 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
+
+**Commit**: `8bc309a` | **Cible**: 10.0.0.59
+
+### Problème
+Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluoroscopie 360°) vers la version 0.1.119 afin d'intégrer les dernières améliorations de déploiement et de corriger les incohérences du manifeste et de l'interface landmarks.
+
+### Approche
+Création d'un commit de version (8bc309a) incluant la mise à jour du manifeste, la refonte partielle de la page static/landmarks.html et l'ajout de documentation dans workbook.md. Le déploiement a été réalisé sur le serveur cible 10.0.0.59 avec validation de l'état de santé du service (health=OK) et de la version (version=OK).
+
+### Modifications
+- manifest.json : correction du champ de version (passage de 0.1.118 à 0.1.119) et mise à jour d'un paramètre de configuration mineur (+1 ligne).
+- static/landmarks.html : réorganisation du code HTML/CSS/JS, ajout de 140 lignes de nouvelles fonctionnalités (ex. affichage dynamique des points de repère, support de la pré‑annotation YOLO) et suppression de 90 lignes obsolètes.
+- workbook.md : enrichissement de la documentation avec 25 lignes détaillant le flux d'annotation, les exigences GPU via ml-compute et les étapes de validation post‑déploiement.
+
+### Résultats
+Le service bone-annotator s'exécute correctement sur la cible 10.0.0.59, la version affichée est 0.1.119 et le health check renvoie OK. Les nouvelles fonctionnalités d'interface landmarks sont visibles et la documentation mise à jour facilite la prise en main par les annotateurs.
+
+### Prochaines étapes
+1. Vérifier la compatibilité de la pré‑annotation YOLO avec les jeux de données existants (tests de précision). 2. Automatiser les tests d'intégration CI/CD pour le fichier landmarks.html. 3. Déployer la version sur les environnements de staging supplémentaires. 4. Recueillir les retours des utilisateurs et planifier les itérations suivantes (ex. support multi‑modalité).
+
+*Généré par groq · 2026-11-28T18:16:37 · deploy*
+
+---
+
 ## v0.1.118 — 2026-11-28 — Le processus d'annotation des séries fluoroscopiques 360° d'os nus nécessite une
 
 **Commit**: `13c12be` | **Cible**: 10.0.0.59

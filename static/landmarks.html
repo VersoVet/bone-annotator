@@ -128,6 +128,7 @@
             <button class="btn btn-primary" id="btnSave" title="Ctrl+S">Sauvegarder</button>
             <button class="btn btn-primary" id="btnPropagate" title="P">Propager (ellipse)</button>
             <button class="btn btn-primary" id="btnPropZone" style="background:#2ecc71;">Propager Zone (MedSAM2)</button>
+            <button class="btn btn-primary" id="btnResume" style="background:#3498db;display:none;">Reprendre propagation</button>
             <button class="btn btn-danger" id="btnDelete" title="Suppr">Retirer</button>
             <span class="spacer"></span>
             <div class="cachebar" id="propBar" style="display:none;min-width:200px;">
@@ -1057,70 +1058,91 @@
             });
         } catch(e) { updatePropBar(0, "Erreur: "+e.message); propOverlay = null; return; }
 
-        // Sequential display loop: show each processed frame one by one
+        // Sequential display loop
         runPropDisplay(acqId, lmId, total);
     }
 
+    const DRIFT_WARN = 0.3;   // 30% → jaune
+    const DRIFT_PAUSE = 0.5;  // 50% → pause auto correction
+    const OCCLUDE_RATIO = 0.25; // <25% seed area → occulte
+
     async function runPropDisplay(acqId, lmId, totalFrames) {
-        let seedArea = null;
         while (!propStopped) {
             if (!currentAcq || currentAcq.id !== acqId) break;
 
-            // Poll backend status
             let st;
             try { st = await api(`${BASE}/preview/${acqId}/propagate-zone/${lmId}`); }
             catch(e) { await sleep(500); continue; }
 
             const done = st.done || 0, total = st.total || totalFrames;
-            const pct = st.pct || 0;
 
-            // Display all newly available frames sequentially
+            // Display all new frames sequentially
             while (propDisplayCursor < done && !propStopped) {
-                // Fetch contour for this frame
                 let data;
                 try { data = await api(`${BASE}/preview/${acqId}/propagate-zone/${lmId}/frame/${propDisplayCursor}`); }
                 catch(e) { propDisplayCursor++; continue; }
 
-                if (data.contour && data.contour.length > 2) {
-                    // Track drift: compare area with seed
-                    if (seedArea === null) seedArea = data.area_px;
-                    const drift = seedArea > 0 ? Math.abs(data.area_px - seedArea) / seedArea : 0;
-                    const driftColor = drift < 0.2 ? "#00ff88" : drift < 0.5 ? "#ffc107" : "#ff4444";
+                if (data.status === "not_available") { propDisplayCursor++; continue; }
 
-                    // Show frame + contour
-                    goToFrame(propDisplayCursor);
-                    // Wait for image to load then draw overlay
-                    await sleep(50);
-                    drawContourOnCanvas(data, driftColor, propDisplayCursor, drift);
+                const drift = data.drift || 0;
+                const occluded = data.occluded || false;
 
-                    updatePropBar(
-                        (propDisplayCursor / total) * 100,
-                        `MedSAM2: ${propDisplayCursor}/${total} A=${data.area_px} drift=${(drift*100).toFixed(0)}%`,
-                        driftColor === "#ff4444" ? "#c0392b" : undefined,
-                    );
+                // Show frame
+                goToFrame(propDisplayCursor);
+                await sleep(40);
+
+                if (occluded || (data.contour && data.contour.length < 3)) {
+                    // Occluded frame
+                    drawOccludedOverlay(propDisplayCursor);
+                    updatePropBar((propDisplayCursor/total)*100,
+                        `Frame ${propDisplayCursor}/${total} — ZONE OCCULTEE`, "#666");
+                } else if (data.contour && data.contour.length >= 3) {
+                    const color = drift < DRIFT_WARN ? "#00ff88" : drift < DRIFT_PAUSE ? "#ffc107" : "#ff4444";
+                    drawContourOnCanvas(data, color, propDisplayCursor, drift, data.confidence || 0);
+                    updatePropBar((propDisplayCursor/total)*100,
+                        `Frame ${propDisplayCursor}/${total} A=${data.area_px} drift=${(drift*100).toFixed(0)}% conf=${((data.confidence||0)*100).toFixed(0)}%`,
+                        drift >= DRIFT_PAUSE ? "#c0392b" : undefined);
+
+                    // Auto-pause on high drift for user correction
+                    if (drift >= DRIFT_PAUSE && !occluded) {
+                        propStopped = true;
+                        toast("Drift eleve ! Corrigez le contour puis cliquez Reprendre", false);
+                        updatePropBar((propDisplayCursor/total)*100,
+                            `PAUSE — drift ${(drift*100).toFixed(0)}% — Corrigez frame ${propDisplayCursor}`, "#c0392b");
+                        // The user can now edit the contour and click Resume
+                        return;
+                    }
                 }
                 propDisplayCursor++;
-                await sleep(30); // Brief pause between frames for visual flow
+                await sleep(20);
             }
 
             if (st.status === "ready") {
-                updatePropBar(100, `MedSAM2 termine: ${done} frames en ${st.elapsed_s}s`);
-                toast(`Propagation terminee. Utilisez le slider pour verifier.`);
+                // Count stats
+                let occCount = 0, goodCount = 0;
+                for (let i = 0; i < totalFrames; i++) {
+                    try {
+                        const f = await api(`${BASE}/preview/${acqId}/propagate-zone/${lmId}/frame/${i}`);
+                        if (f.occluded) occCount++;
+                        else if (f.contour && f.contour.length > 2) goodCount++;
+                    } catch(e) { break; } // Don't fetch all, just sample
+                    if (i > 20) break;
+                }
+                updatePropBar(100, `Termine: ${done} frames, ${st.elapsed_s}s. Slider pour verifier.`);
+                toast(`Propagation terminee`);
+                propStopped = true;
                 break;
             }
             if (st.status === "error") {
-                updatePropBar(pct, "Erreur: "+(st.error||"?"), "#c0392b");
-                break;
+                updatePropBar(0, "Erreur: "+(st.error||"?"), "#c0392b");
+                propStopped = true; break;
             }
-
-            // Wait for more data
             await sleep(500);
         }
     }
 
-    function drawContourOnCanvas(data, color, frameIdx, drift) {
+    function drawContourOnCanvas(data, color, frameIdx, drift, confidence) {
         ctx.save();
-        // Contour fill
         ctx.beginPath();
         ctx.moveTo(data.contour[0][0], data.contour[0][1]);
         for (let i = 1; i < data.contour.length; i++) ctx.lineTo(data.contour[i][0], data.contour[i][1]);
@@ -1128,12 +1150,12 @@
         ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
         ctx.fillStyle = color; ctx.globalAlpha = 0.1; ctx.fill();
         ctx.globalAlpha = 1;
-        // Metrics overlay
-        ctx.font = "bold 12px sans-serif";
-        ctx.fillStyle = "#000"; ctx.fillRect(5, 5, 220, 42);
-        ctx.fillStyle = color;
+        // Metrics HUD
+        ctx.fillStyle = "rgba(0,0,0,0.8)"; ctx.fillRect(5, 5, 260, 54);
+        ctx.font = "bold 12px sans-serif"; ctx.fillStyle = color;
         ctx.fillText(`Frame ${frameIdx}  A=${data.area_px}px`, 10, 22);
-        ctx.fillText(`Drift: ${(drift*100).toFixed(1)}%  C=(${data.cx},${data.cy})`, 10, 40);
+        ctx.fillText(`Drift: ${(drift*100).toFixed(1)}%  Conf: ${(confidence*100).toFixed(0)}%`, 10, 38);
+        ctx.fillText(`C=(${data.cx},${data.cy})  Pts=${data.contour.length}`, 10, 54);
         // Centroid
         ctx.beginPath(); ctx.arc(data.cx, data.cy, 5, 0, Math.PI*2);
         ctx.fillStyle = color; ctx.fill();
@@ -1141,14 +1163,52 @@
         ctx.restore();
     }
 
-    // Override draw to show propagated contour when browsing after propagation
+    function drawOccludedOverlay(frameIdx) {
+        ctx.save();
+        ctx.fillStyle = "rgba(0,0,0,0.5)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = "bold 16px sans-serif"; ctx.fillStyle = "#888";
+        ctx.textAlign = "center";
+        ctx.fillText("ZONE OCCULTEE", canvas.width/2, canvas.height/2 - 10);
+        ctx.font = "12px sans-serif";
+        ctx.fillText(`Frame ${frameIdx} — zone non visible a cet angle`, canvas.width/2, canvas.height/2 + 15);
+        ctx.restore();
+    }
+
+    // Resume after user correction
+    async function resumePropagation() {
+        if (!currentAcq || !propOverlay) return;
+        const lm = catalog[selectedLmIdx];
+        if (!lm) return;
+        const lms = getLandmarksForFrame();
+        const pt = lms[lm.id];
+        const contour = pt && pt.contour ? pt.contour : null;
+        if (!contour || contour.length < 3) {
+            toast("Tracez un contour corrige sur cette frame", false);
+            return;
+        }
+        const acqId = propOverlay.acqId, lmId = propOverlay.lmId;
+        const total = currentAcq.frame_count || 900;
+        propStopped = false;
+        updatePropBar(0, "MedSAM2: reprise depuis frame " + currentFrame + "...");
+        try {
+            await api(`${BASE}/preview/${acqId}/propagate-zone/${lmId}/resume`, {
+                method: "POST",
+                body: JSON.stringify({
+                    frame_idx: currentFrame, contour: contour,
+                    total_frames: total, img_w: canvas.width||448, img_h: canvas.height||448,
+                }),
+            });
+        } catch(e) { updatePropBar(0, "Erreur: "+e.message); return; }
+        propDisplayCursor = currentFrame;
+        runPropDisplay(acqId, lmId, total);
+    }
+
+    // Override draw for propagation overlay when browsing
     const _originalDraw = draw;
     draw = function() {
         _originalDraw();
-        if (propOverlay && currentAcq && currentAcq.id === propOverlay.acqId && !propStopped) {
-            // Don't double-draw during active display loop
-        } else if (propOverlay && currentAcq && currentAcq.id === propOverlay.acqId) {
-            // After propagation: show contour on current frame when browsing
+        if (propOverlay && propStopped && currentAcq && currentAcq.id === propOverlay.acqId) {
             drawPropOverlayAsync(propOverlay.acqId, propOverlay.lmId, currentFrame);
         }
     };
@@ -1156,8 +1216,9 @@
     async function drawPropOverlayAsync(acqId, lmId, frameIdx) {
         try {
             const data = await api(`${BASE}/preview/${acqId}/propagate-zone/${lmId}/frame/${frameIdx}`);
-            if (data.contour && data.contour.length > 2) {
-                drawContourOnCanvas(data, "#00ff88", frameIdx, 0);
+            if (data.occluded) { drawOccludedOverlay(frameIdx); }
+            else if (data.contour && data.contour.length > 2) {
+                drawContourOnCanvas(data, "#00ff88", frameIdx, data.drift||0, data.confidence||0);
             }
         } catch(e) {}
     }
@@ -1165,6 +1226,13 @@
     function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
     document.getElementById("btnPropZone").onclick = propagateZoneMedSAM2;
+    document.getElementById("btnResume").onclick = resumePropagation;
+
+    // Show/hide resume button based on pause state
+    setInterval(() => {
+        const btn = document.getElementById("btnResume");
+        btn.style.display = (propOverlay && propStopped) ? "" : "none";
+    }, 500);
 
     // === FORMULAS ===
     async function loadFormulas(boneType, region) {
