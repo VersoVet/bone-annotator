@@ -272,7 +272,7 @@
     // === ACQUISITIONS ===
     async function loadAcquisitions() {
         try {
-            acquisitions = await api("/api/bonestore/acquisitions");
+            acquisitions = await api("http://10.0.0.59:9471/api/bonestore/acquisitions");
         } catch (e) {
             console.error("Failed to load acquisitions:", e);
             acquisitions = [];
