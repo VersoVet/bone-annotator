@@ -152,6 +152,8 @@
     let dragMoved = false;
     // Zone draw state
     let drawingZone = null; // {lmId, x0, y0, x1, y1}
+    // Type overrides: user can toggle point↔zone per landmark
+    const typeOverrides = {}; // lmId → "point" | "zone"
 
     const canvas = document.getElementById("frameCanvas");
     const ctx = canvas.getContext("2d");
@@ -378,6 +380,17 @@
         prefetchTimer = setInterval(poll, totalFrames<=100?400:800);
     }
 
+    // === TYPE HELPERS ===
+    function lmType(lm) {
+        return typeOverrides[lm.id] || lm.type || "point";
+    }
+    function toggleLmType(lm) {
+        const cur = lmType(lm);
+        typeOverrides[lm.id] = cur === "zone" ? "point" : "zone";
+        renderPalette();
+        toast(`${lm.label}: ${typeOverrides[lm.id] === "zone" ? "cadre" : "point"}`);
+    }
+
     // === PALETTE ===
     function renderPalette() {
         const pal = document.getElementById("palette");
@@ -385,11 +398,13 @@
         const lms = getLandmarksForFrame();
         catalog.forEach((lm, i) => {
             const placed = lms[lm.id] != null;
-            const isZone = lm.type === "zone";
+            const t = lmType(lm);
             const chip = document.createElement("div");
             chip.className = "lm-chip" + (i===selectedLmIdx?" active":"") + (placed?" placed":"");
-            chip.innerHTML = `<span class="dot" style="background:${lm.color}"></span>${lm.label}${isZone?'<span class="zone-icon">[R]</span>':""}`;
+            chip.innerHTML = `<span class="dot" style="background:${lm.color}"></span>${lm.label}${t==="zone"?'<span class="zone-icon">[R]</span>':""}`;
             chip.onclick = () => { selectedLmIdx = i; renderPalette(); };
+            chip.oncontextmenu = (e) => { e.preventDefault(); toggleLmType(lm); };
+            chip.title = `Clic droit: basculer point/cadre`;
             pal.appendChild(chip);
         });
     }
@@ -511,7 +526,7 @@
         }
 
         // Zone type → start rectangle draw
-        if (lm.type === "zone") {
+        if (lmType(lm) === "zone") {
             drawingZone = {lmId: lm.id, x0: x, y0: y, x1: x, y1: y};
             return;
         }
@@ -579,7 +594,7 @@
         if (!currentAcq || !catalog.length || dragging || drawingZone) return;
         const {x, y} = canvasCoords(e);
         const lm = catalog[selectedLmIdx];
-        if (!lm || lm.type === "zone") return;
+        if (!lm || lmType(lm) === "zone") return;
         // Don't place if near existing (would be a drag end)
         if (findNearestLandmark(x, y)) return;
         const kv = ensureKeyView();
@@ -643,6 +658,10 @@
         if (e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return;
         const max = currentAcq ? (currentAcq.frame_count||900)-1 : 0;
         switch(e.key) {
+            case "Escape":
+                if (drawingZone) { drawingZone = null; draw(); toast("Cadre annule"); }
+                if (dragging) { dragging = null; dragMoved = false; draw(); }
+                break;
             case " ": e.preventDefault(); togglePlay(); break;
             case "Tab": e.preventDefault(); selectedLmIdx=(selectedLmIdx+1)%catalog.length; renderPalette(); break;
             case "p": case "P": if (!e.ctrlKey) propagateLandmarks(); break;

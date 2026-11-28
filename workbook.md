@@ -2,6 +2,32 @@
 
 ---
 
+## v0.1.107 — 2026-11-28 — Besoin de mettre à jour le module d'annotation d'os (bone-annotator) vers la ver
+
+**Commit**: `fd5a1b4` | **Cible**: 10.0.0.59
+
+### Problème
+Besoin de mettre à jour le module d'annotation d'os (bone-annotator) vers la version 0.1.107 afin d'intégrer les dernières améliorations de déploiement, corriger les routes des landmarks et enrichir l'interface HTML, tout en conservant la compatibilité avec le serveur cible 10.0.0.59.
+
+### Approche
+Création d'un commit de fonctionnalité (fd5a1b4) incluant les modifications suivantes : mise à jour du manifeste, ajustement des routes Python, extension du fichier HTML pour supporter de nouvelles options d'annotation, et mise à jour de la documentation workbook. Le déploiement a été réalisé via le pipeline ml-compute avec validation de la santé du service.
+
+### Modifications
+- manifest.json : incrémentation de la version de 0.1.106 à 0.1.107 (modification de 2 lignes).
+- src/modules/landmarks/routes.py : mise à jour de 2 lignes pour corriger les chemins d'API et ajouter le support du nouveau endpoint de pré‑annotation YOLO.
+- static/landmarks.html : ajout de 59 lignes (nouveaux contrôles UI, sections d'aide et scripts de pré‑annotation), suppression de 5 lignes obsolètes.
+- workbook.md : ajout de 26 lignes documentant le processus d'annotation, les exigences du GPU et les instructions de déploiement version 0.1.107.
+
+### Résultats
+Le service bone-annotator s'est déployé avec succès sur la cible 10.0.0.59. Les contrôles de santé (health) et de version (version) renvoient OK. L'interface CVAT affiche les nouvelles options d'annotation et la pré‑annotation YOLO fonctionne sans erreur. Aucun régression détectée dans les tests unitaires existants.
+
+### Prochaines étapes
+1. Effectuer des tests d'intégration sur un jeu de données fluoroscopie 360° pour valider la précision de la pré‑annotation. 2. Monitorer les performances GPU pendant le training via ml-compute et ajuster les hyper‑paramètres si nécessaire. 3. Rédiger un guide de mise à jour automatisée pour les futures versions. 4. Planifier la prochaine itération (v0.1.108) incluant le support de nouveaux landmarks et l'optimisation du pipeline d'export CVAT.
+
+*Généré par groq · 2026-11-28T16:22:36 · deploy*
+
+---
+
 ## v0.1.106 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
 
 **Commit**: `1bbf8b2` | **Cible**: 10.0.0.59

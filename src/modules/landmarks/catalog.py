@@ -164,7 +164,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "medial_epicondyle",
-                "type": "point",
+                "type": "zone",
                 "label": "Medial epicondyle",
                 "color": "#FF44FF",
                 "description": "Épicondyle médial",
@@ -172,7 +172,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "lateral_epicondyle",
-                "type": "point",
+                "type": "zone",
                 "label": "Lateral epicondyle",
                 "color": "#44FFFF",
                 "description": "Épicondyle latéral",
@@ -180,7 +180,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "trochlea",
-                "type": "point",
+                "type": "zone",
                 "label": "Trochlea",
                 "color": "#88FF44",
                 "description": "Trochlée humérale",
@@ -242,7 +242,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
         "DISTAL": [
             {
                 "id": "medial_condyle",
-                "type": "point",
+                "type": "zone",
                 "label": "Medial condyle",
                 "color": "#FF4444",
                 "description": "Condyle médial",
@@ -250,7 +250,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "lateral_condyle",
-                "type": "point",
+                "type": "zone",
                 "label": "Lateral condyle",
                 "color": "#FF8800",
                 "description": "Condyle latéral",
@@ -266,7 +266,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "medial_epicondyle",
-                "type": "point",
+                "type": "zone",
                 "label": "Medial epicondyle",
                 "color": "#44FF44",
                 "description": "Épicondyle médial",
@@ -274,7 +274,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "lateral_epicondyle",
-                "type": "point",
+                "type": "zone",
                 "label": "Lateral epicondyle",
                 "color": "#4444FF",
                 "description": "Épicondyle latéral",
