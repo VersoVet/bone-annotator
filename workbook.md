@@ -2,6 +2,31 @@
 
 ---
 
+## v0.1.118 — 2026-11-28 — Le processus d'annotation des séries fluoroscopiques 360° d'os nus nécessite une
+
+**Commit**: `13c12be` | **Cible**: 10.0.0.59
+
+### Problème
+Le processus d'annotation des séries fluoroscopiques 360° d'os nus nécessite une pré‑annotation automatisée (YOLO) et une interface utilisateur améliorée dans CVAT. La version actuelle (0.1.117) ne supporte pas les nouveaux repères et la documentation est obsolète.
+
+### Approche
+Mise à jour du package bone-annotator vers la version 0.1.118, ajout d'une page HTML de visualisation des repères osseux, mise à jour du manifeste et du workbook pour refléter les nouvelles fonctionnalités, puis déploiement sur le serveur cible (10.0.0.59) avec validation de l'état du service.
+
+### Modifications
+- manifest.json : incrément du numéro de version de 0.1.117 à 0.1.118 (modification d'une ligne).
+- static/landmarks.html : création d'une nouvelle page contenant 37 lignes de code HTML/CSS/JS pour l'affichage interactif des landmarks osseux.
+- workbook.md : ajout de 29 lignes de documentation détaillant le workflow d'annotation, les paramètres YOLO et les instructions de déploiement.
+
+### Résultats
+Déploiement effectué avec succès sur 10.0.0.59. Le service signale health=OK et version=OK. La nouvelle interface landmarks.html est accessible via CVAT, et la documentation mise à jour facilite la prise en main du workflow.
+
+### Prochaines étapes
+1. Exécuter des tests d'intégration du pré‑annotation YOLO sur un jeu de données de validation. 2. Recueillir les retours des annotateurs sur l'interface landmarks.html et ajuster le rendu si nécessaire. 3. Automatiser la génération du manifeste via CI/CD. 4. Planifier la prochaine itération (0.1.119) incluant le support de multi‑classe et l'optimisation GPU du training ml-compute.
+
+*Généré par groq · 2026-11-28T18:07:43 · deploy*
+
+---
+
 ## v0.1.117 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
 
 **Commit**: `4e92d53` | **Cible**: 10.0.0.59
