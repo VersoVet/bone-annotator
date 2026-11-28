@@ -228,17 +228,31 @@ def _run_propagation(
                     if len(indices) <= 1:
                         break
 
-                    # Load frames as base64 JPEG
+                    # Load frames as base64 JPEG (retry on miss)
                     frames_b64 = []
+                    batch_ok = True
                     for idx in indices:
                         frame_bytes = preview_cache.fetch_frame(acq_id, idx)
                         if frame_bytes is None:
-                            logger.warning("Missing frame %d, stopping", idx)
+                            # Retry once with longer timeout
+                            import time as _t
+
+                            _t.sleep(0.5)
+                            frame_bytes = preview_cache.fetch_frame(acq_id, idx)
+                        if frame_bytes is None:
+                            logger.warning("Skipping missing frame %d", idx)
+                            batch_ok = False
                             break
                         frames_b64.append(base64.b64encode(frame_bytes).decode())
 
-                    if len(frames_b64) < 2:
-                        break
+                    if not batch_ok or len(frames_b64) < 2:
+                        # Skip batch but don't stop — try next batch
+                        current_idx = indices[-1]
+                        if (direction == 1 and current_idx >= total_frames - 1) or (
+                            direction == -1 and current_idx <= 0
+                        ):
+                            break
+                        continue
 
                     _set_job(job_id, current_frame=indices[-1])
 

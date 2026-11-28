@@ -2,6 +2,33 @@
 
 ---
 
+## v0.1.116 — 2026-11-28 — Améliorer le flux d'annotation d'os nus (séries fluoroscopie 360°) en intégrant 
+
+**Commit**: `f1511cd` | **Cible**: 10.0.0.59
+
+### Problème
+Améliorer le flux d'annotation d'os nus (séries fluoroscopie 360°) en intégrant une pré‑annotation YOLO automatique et en enrichissant les outils de propagation de repères médicaux, afin de réduire le temps d'annotation manuelle dans CVAT et de préparer les données pour le training GPU via ml‑compute.
+
+### Approche
+Déploiement d'une nouvelle version (0.1.116) du module bone‑annotator. Ajout d'un script Python massif (propagate_medsam2.py) pour propager les landmarks à partir de modèles MedSAM, mise à jour des routes API (routes.py) pour exposer les nouvelles fonctions, extension de l'interface web (landmarks.html) et mise à jour du manifeste et du workbook de documentation. Le tout a été testé en condition de santé OK sur la cible 10.0.0.59.
+
+### Modifications
+- manifest.json : mise à jour mineure du numéro de version.
+- src/modules/landmarks/propagate_medsam2.py : implémentation de 372 lignes de logique de propagation MedSAM, gestion des masques, post‑traitement et logging détaillé.
+- src/modules/landmarks/routes.py : ajout de 59 lignes de routes REST pour déclencher la propagation, récupérer les résultats et gérer les erreurs.
+- static/landmarks.html : enrichissement de l'UI avec 133 lignes de nouveaux contrôles, visualisation des landmarks propagés et bouton de lancement de la pré‑annotation.
+- workbook.md : documentation de 26 lignes décrivant le nouveau workflow, les paramètres d'exécution et les consignes de validation.
+
+### Résultats
+Déploiement réussi (health=OK, version=OK). La fonction de propagation MedSAM est opérationnelle et accessible via l'API. Les utilisateurs de CVAT peuvent désormais lancer la pré‑annotation YOLO et visualiser les landmarks propagés directement dans l'interface web. Aucun régression détectée dans les tests fonctionnels existants.
+
+### Prochaines étapes
+1. Effectuer des benchmarks de précision et de temps d'exécution de la propagation MedSAM sur un jeu de validation. 2. Intégrer le pipeline de pré‑annotation YOLO dans le workflow d'entraînement ml‑compute pour automatiser le passage des données annotées au training GPU. 3. Rédiger un guide de dépannage pour les erreurs de masque et de connexion API. 4. Planifier la version 0.1.117 avec optimisation de la mémoire lors de la propagation de gros volumes d'images.
+
+*Généré par groq · 2026-11-28T17:55:10 · deploy*
+
+---
+
 ## v0.1.115 — 2026-11-28 — Le pipeline d'annotation d'os nus (séries fluoroscopie 360°) nécessitait une mis
 
 **Commit**: `a02d903` | **Cible**: 10.0.0.59

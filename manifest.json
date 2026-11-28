@@ -1,6 +1,6 @@
 {
   "name": "bone-annotator",
-  "version": "0.1.116",
+  "version": "0.1.117",
   "core": {
     "name": "bone-annotator",
     "type": "python",
@@ -16,7 +16,7 @@
   },
   "heart": {
     "deployment": {
-      "target_host": "onyxsynapse",
+      "target_host": "OnyxSynapse",
       "platform": "linux"
     },
     "lifecycle": {
