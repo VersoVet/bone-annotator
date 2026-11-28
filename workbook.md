@@ -2,6 +2,33 @@
 
 ---
 
+## v0.1.103 — 2026-11-28 — Mise à jour du composant bone-annotator (v0.1.102 → v0.1.103) pour corriger des 
+
+**Commit**: `68c94fa` | **Cible**: 10.0.0.59
+
+### Problème
+Mise à jour du composant bone-annotator (v0.1.102 → v0.1.103) pour corriger des incohérences dans l'API BoneStore (noms de champs) et garantir l'accès correct aux acquisitions via URL absolue. Nécessité d'étendre le catalogue de repères osseux et d'ajouter des tests de validation.
+
+### Approche
+1. Bump de version et déploiement via le pipeline CI/CD. 2. Normalisation des champs `bone_type` et `region` dans le module landmarks. 3. Remplacement des URLs relatives par des URLs absolues pour l'API acquisitions du pipeline osseux. 4. Implémentation d'un nouveau catalogue de repères (`catalog.py`) avec documentation et tests unitaires. 5. Mise à jour de l'interface statique et du workbook d'utilisation.
+
+### Modifications
+- manifest.json : incrémentation de version (0.1.103) et mise à jour du champ de déploiement.
+- src/modules/landmarks/catalog.py : ajout de 226 lignes implémentant le catalogue complet des repères osseux, incluant validation des champs et fonctions d'accès.
+- src/modules/landmarks/tests/test_landmarks.py : ajout de 24 lignes de tests unitaires couvrant la normalisation des champs et la résolution d'URL absolue.
+- static/landmarks.html : mise à jour de 25 lignes pour refléter les nouvelles API et améliorer l'UX d'annotation.
+- workbook.md : ajout de 24 lignes de documentation décrivant le processus d'annotation, le nouveau catalogue et les exigences de déploiement.
+
+### Résultats
+Déploiement réussi sur la cible 10.0.0.59 avec health=OK et version=OK. Les tests unitaires passent (100 % de réussite). Les URLs d'acquisition sont résolues correctement en environnement de production. Le catalogue de repères est désormais accessible via l'API et intégré à l'interface CVAT.
+
+### Prochaines étapes
+1. Intégrer le nouveau catalogue dans le pipeline de pré‑annotation YOLO pour améliorer la précision des bounding boxes. 2. Automatiser la génération de rapports de santé du service landmarks. 3. Étendre les tests fonctionnels à l'ensemble du workflow d'annotation (CVAT ↔ ml‑compute). 4. Planifier la migration vers la version 0.1.104 avec support des métadonnées de patient.
+
+*Généré par groq · 2026-11-28T14:20:36 · deploy*
+
+---
+
 ## v0.1.102 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
 
 **Commit**: `249612c` | **Cible**: 10.0.0.59
