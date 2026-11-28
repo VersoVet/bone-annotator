@@ -2,6 +2,38 @@
 
 ---
 
+## v0.1.108 — 2026-11-28 — Mise à jour 0.1.107 → 0.1.108
+
+**Commit**: `74ea823` | **Cible**: 10.0.0.59
+
+### Problème
+Mise à jour 0.1.107 → 0.1.108
+
+### Approche
+Voir commits ci-dessous.
+
+### Modifications
+- biblio/fiches/25RQ9QID.md        |  92 +++++++
+- biblio/fiches/279JKXEW.md        |  75 ++++++
+- biblio/fiches/2A5UGAZ5.md        |  96 +++++++
+- biblio/fiches/2AVSHDK9.md        | 506 +++++++++++++++++++++++++++++++++++++
+- biblio/fiches/2C5HE2XU.md        |  56 +++++
+- biblio/fiches/2E59D9V5.md        |  98 ++++++++
+- biblio/fiches/2FSUIFNN.md        | 531 +++++++++++++++++++++++++++++++++++++++
+- biblio/fiches/2GVXGD6F.md        | 127 ++++++++++
+- biblio/fiches/2KSF733K.md        |  94 +++++++
+- biblio/fiches/2KW9VHPC.md        | 179 +++++++++++++
+
+### Résultats
+Health: OK, Version: OK
+
+### Prochaines étapes
+
+
+*Généré par fallback · 2026-11-28T16:45:13 · deploy*
+
+---
+
 ## v0.1.107 — 2026-11-28 — Besoin de mettre à jour le module d'annotation d'os (bone-annotator) vers la ver
 
 **Commit**: `fd5a1b4` | **Cible**: 10.0.0.59

@@ -152,6 +152,9 @@
     let dragMoved = false;
     // Zone draw state
     let drawingZone = null; // {lmId, x0, y0, x1, y1}
+    // Zone resize state
+    let resizing = null; // {lmId, corner: "tl"|"tr"|"bl"|"br", origRect: {x,y,w,h}}
+    const HANDLE_SIZE = 8;
     // Type overrides: user can toggle point↔zone per landmark
     const typeOverrides = {}; // lmId → "point" | "zone"
 
@@ -428,7 +431,7 @@
             if (!pt) return;
             const alpha = pt.conf != null ? pt.conf : (isKV ? 1.0 : 0.5);
             if (pt.w != null && pt.h != null) {
-                drawZone(pt.x, pt.y, pt.w, pt.h, lm.color, lm.label, i===selectedLmIdx, alpha);
+                drawZone(pt.x, pt.y, pt.w, pt.h, lm.color, lm.label, i===selectedLmIdx, alpha, pt.contour);
             } else {
                 drawPoint(pt.x, pt.y, lm.color, lm.label, i===selectedLmIdx, alpha);
             }
@@ -453,7 +456,7 @@
         if (selected) { ctx.beginPath(); ctx.arc(x,y,r+6,0,Math.PI*2); ctx.strokeStyle="#fff"; ctx.lineWidth=1; ctx.setLineDash([3,3]); ctx.stroke(); }
         ctx.restore();
     }
-    function drawZone(x, y, w, h, color, label, selected, alpha=1.0) {
+    function drawZone(x, y, w, h, color, label, selected, alpha=1.0, contour=null) {
         ctx.save(); ctx.globalAlpha = alpha;
         ctx.strokeStyle = color; ctx.lineWidth = selected ? 3 : 2;
         if (selected) { ctx.setLineDash([6,3]); } else { ctx.setLineDash([]); }
@@ -461,13 +464,35 @@
         ctx.fillStyle = color; ctx.globalAlpha = alpha * 0.15;
         ctx.fillRect(x, y, w, h);
         ctx.globalAlpha = alpha;
+        // Detected contour
+        if (contour && contour.length > 2) {
+            ctx.beginPath();
+            ctx.moveTo(contour[0][0], contour[0][1]);
+            for (let i = 1; i < contour.length; i++) ctx.lineTo(contour[i][0], contour[i][1]);
+            ctx.closePath();
+            ctx.strokeStyle = "#00ff88"; ctx.lineWidth = 2; ctx.setLineDash([]);
+            ctx.stroke();
+            ctx.fillStyle = "#00ff88"; ctx.globalAlpha = alpha * 0.08;
+            ctx.fill();
+            ctx.globalAlpha = alpha;
+        }
         // Label
         ctx.font = "bold 11px sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3;
+        ctx.setLineDash([]);
         ctx.strokeText(label, x+2, y-4); ctx.fillText(label, x+2, y-4);
         // Centroid cross
         const cx = x+w/2, cy = y+h/2;
-        ctx.setLineDash([]); ctx.strokeStyle = color; ctx.lineWidth = 1;
+        ctx.strokeStyle = color; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(cx-6,cy); ctx.lineTo(cx+6,cy); ctx.moveTo(cx,cy-6); ctx.lineTo(cx,cy+6); ctx.stroke();
+        // Resize handles (corners) when selected
+        if (selected) {
+            ctx.fillStyle = "#fff"; ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.setLineDash([]);
+            const hs = HANDLE_SIZE;
+            for (const [hx, hy] of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]]) {
+                ctx.fillRect(hx-hs/2, hy-hs/2, hs, hs);
+                ctx.strokeRect(hx-hs/2, hy-hs/2, hs, hs);
+            }
+        }
         ctx.restore();
     }
 
@@ -485,18 +510,32 @@
         }
         return best;
     }
+    function findZoneCorner(mx, my) {
+        // Check if mouse is on a resize handle of the selected zone
+        const lm = catalog[selectedLmIdx];
+        if (!lm) return null;
+        const lms = getLandmarksForFrame();
+        const pt = lms[lm.id];
+        if (!pt || pt.w == null) return null;
+        const hs = HANDLE_SIZE + 4; // generous hit area
+        const corners = [
+            {id: "tl", hx: pt.x, hy: pt.y},
+            {id: "tr", hx: pt.x+pt.w, hy: pt.y},
+            {id: "bl", hx: pt.x, hy: pt.y+pt.h},
+            {id: "br", hx: pt.x+pt.w, hy: pt.y+pt.h},
+        ];
+        for (const c of corners) {
+            if (Math.abs(mx-c.hx) < hs && Math.abs(my-c.hy) < hs) return {corner: c.id, lmId: lm.id, rect: {...pt}};
+        }
+        return null;
+    }
     function ensureKeyView() {
         let kv = currentKeyView();
-        if (!kv) {
-            // Use frame index as key
-            kv = String(currentFrame);
-        }
+        if (!kv) kv = String(currentFrame);
         if (!annotations.key_views[kv]) {
             annotations.key_views[kv] = { frame_index: currentFrame, landmarks: {}, operator: "user" };
         }
-        // Ensure frame_index matches
         if (annotations.key_views[kv].frame_index !== currentFrame) {
-            // Find or create a view for this exact frame
             for (const [k, v] of Object.entries(annotations.key_views)) {
                 if (v.frame_index === currentFrame) { kv = k; break; }
             }
@@ -507,26 +546,50 @@
         }
         return kv;
     }
+    async function detectContourForZone(lmId) {
+        if (!currentAcq) return;
+        const kv = ensureKeyView();
+        const pt = (annotations.key_views[kv].landmarks || {})[lmId];
+        if (!pt || pt.w == null) return;
+        try {
+            const result = await api(`${BASE}/preview/${currentAcq.id}/detect-contour`, {
+                method: "POST",
+                body: JSON.stringify({frame_idx: currentFrame, x: pt.x, y: pt.y, w: pt.w, h: pt.h}),
+            });
+            if (result.contour) {
+                pt.contour = result.contour;
+                pt.area_px = result.area_px;
+                pt.cx = result.centroid.x;
+                pt.cy = result.centroid.y;
+                draw();
+            }
+        } catch(e) { console.warn("Contour detection failed:", e); }
+    }
 
     canvas.addEventListener("mousedown", e => {
         if (!currentAcq || !catalog.length) return;
         const {x, y} = canvasCoords(e);
-        const lm = catalog[selectedLmIdx];
-        if (!lm) return;
+
+        // Check resize handles on selected zone first
+        const corner = findZoneCorner(x, y);
+        if (corner) {
+            resizing = corner;
+            return;
+        }
 
         // Check if near existing landmark → start drag
         const nearId = findNearestLandmark(x, y);
         if (nearId) {
             dragging = {lmId: nearId, startX: x, startY: y};
             dragMoved = false;
-            // Select this landmark in palette
             const idx = catalog.findIndex(l=>l.id===nearId);
             if (idx >= 0) { selectedLmIdx = idx; renderPalette(); }
             return;
         }
 
         // Zone type → start rectangle draw
-        if (lmType(lm) === "zone") {
+        const lm = catalog[selectedLmIdx];
+        if (lm && lmType(lm) === "zone") {
             drawingZone = {lmId: lm.id, x0: x, y0: y, x1: x, y1: y};
             return;
         }
@@ -534,6 +597,23 @@
 
     canvas.addEventListener("mousemove", e => {
         const {x, y} = canvasCoords(e);
+        // Resizing zone corner
+        if (resizing) {
+            const kv = ensureKeyView();
+            const pt = annotations.key_views[kv].landmarks[resizing.lmId];
+            if (pt) {
+                const r = resizing.rect;
+                if (resizing.corner === "tl") { pt.x = x; pt.y = y; pt.w = r.x+r.w-x; pt.h = r.y+r.h-y; }
+                else if (resizing.corner === "tr") { pt.y = y; pt.w = x-pt.x; pt.h = r.y+r.h-y; }
+                else if (resizing.corner === "bl") { pt.x = x; pt.w = r.x+r.w-x; pt.h = y-pt.y; }
+                else if (resizing.corner === "br") { pt.w = x-pt.x; pt.h = y-pt.y; }
+                // Keep min size
+                if (pt.w < 10) pt.w = 10;
+                if (pt.h < 10) pt.h = 10;
+                draw();
+            }
+            return;
+        }
         // Dragging existing landmark
         if (dragging) {
             if (Math.hypot(x-dragging.startX, y-dragging.startY) > DRAG_THRESHOLD) dragMoved = true;
@@ -550,52 +630,70 @@
             return;
         }
         // Drawing zone
-        if (drawingZone) {
-            drawingZone.x1 = x; drawingZone.y1 = y;
-            draw();
-            return;
-        }
+        if (drawingZone) { drawingZone.x1 = x; drawingZone.y1 = y; draw(); return; }
         // Cursor style
-        const nearId = findNearestLandmark(x, y);
-        canvas.style.cursor = nearId ? "grab" : "crosshair";
+        const corner = findZoneCorner(x, y);
+        if (corner) {
+            const cursors = {tl:"nwse-resize",tr:"nesw-resize",bl:"nesw-resize",br:"nwse-resize"};
+            canvas.style.cursor = cursors[corner.corner];
+        } else {
+            const nearId = findNearestLandmark(x, y);
+            canvas.style.cursor = nearId ? "grab" : "crosshair";
+        }
     });
 
     canvas.addEventListener("mouseup", e => {
         const {x, y} = canvasCoords(e);
+        // Finish resize
+        if (resizing) {
+            const lmId = resizing.lmId;
+            resizing = null;
+            draw(); renderPalette();
+            detectContourForZone(lmId);
+            return;
+        }
         // Finish drag
         if (dragging) {
-            if (!dragMoved) {
-                // Was a click on existing, not a drag → do nothing special
-            }
+            const lmId = dragging.lmId;
+            const wasDrag = dragMoved;
             dragging = null; dragMoved = false;
             draw(); renderPalette();
+            // Re-detect contour if we moved a zone
+            if (wasDrag) {
+                const lms = getLandmarksForFrame();
+                const pt = lms[lmId];
+                if (pt && pt.w != null) detectContourForZone(lmId);
+            }
             return;
         }
         // Finish zone draw
         if (drawingZone) {
             const zx = Math.min(drawingZone.x0, x), zy = Math.min(drawingZone.y0, y);
             const zw = Math.abs(x - drawingZone.x0), zh = Math.abs(y - drawingZone.y0);
+            const lmId = drawingZone.lmId;
+            drawingZone = null;
             if (zw > 10 && zh > 10) {
                 const kv = ensureKeyView();
-                annotations.key_views[kv].landmarks[drawingZone.lmId] = {
+                annotations.key_views[kv].landmarks[lmId] = {
                     x: zx, y: zy, w: zw, h: zh,
                     cx: Math.round(zx+zw/2), cy: Math.round(zy+zh/2),
                     visible: true,
                 };
                 advanceLandmark();
+                draw(); renderPalette();
+                detectContourForZone(lmId);
+            } else {
+                draw();
             }
-            drawingZone = null;
-            draw(); renderPalette();
             return;
         }
     });
 
     canvas.addEventListener("click", e => {
-        if (!currentAcq || !catalog.length || dragging || drawingZone) return;
+        if (!currentAcq || !catalog.length || dragging || drawingZone || resizing) return;
         const {x, y} = canvasCoords(e);
         const lm = catalog[selectedLmIdx];
         if (!lm || lmType(lm) === "zone") return;
-        // Don't place if near existing (would be a drag end)
         if (findNearestLandmark(x, y)) return;
         const kv = ensureKeyView();
         annotations.key_views[kv].landmarks[lm.id] = {x, y, visible: true};

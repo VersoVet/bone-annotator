@@ -14,6 +14,7 @@ from fastapi.responses import Response
 
 from src.modules.landmarks import preview_cache
 from src.modules.landmarks.catalog import get_catalog, get_supported_bones
+from src.modules.landmarks.contour import detect_contour
 from src.modules.landmarks.service import (
     get_coverage_summary,
     get_frame_landmarks,
@@ -136,6 +137,34 @@ async def preview_frame(acq_id: str, idx: int) -> Response:
         media_type="image/jpeg",
         headers={"X-Cache": "HIT" if cached else "MISS", "Cache-Control": "public, max-age=3600"},
     )
+
+
+@router.post("/preview/{acq_id}/detect-contour")
+async def detect_contour_endpoint(
+    acq_id: str,
+    body: dict[str, Any],
+) -> dict[str, Any]:
+    """Detect bone contour inside a bounding box on a frame.
+
+    Args:
+        acq_id: Acquisition identifier.
+        body: {frame_idx, x, y, w, h}.
+    """
+    frame_idx = int(body.get("frame_idx", 0))
+    image_bytes = await asyncio.to_thread(preview_cache.fetch_frame, acq_id, frame_idx)
+    if image_bytes is None:
+        raise HTTPException(404, "Frame not available")
+    result = await asyncio.to_thread(
+        detect_contour,
+        image_bytes,
+        int(body["x"]),
+        int(body["y"]),
+        int(body["w"]),
+        int(body["h"]),
+    )
+    if "error" in result:
+        return result
+    return result
 
 
 @router.post("/preview/{acq_id}/prefetch")
