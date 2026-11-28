@@ -14,6 +14,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
         "PROXIMAL": [
             {
                 "id": "spine_dorsal",
+                "type": "point",
                 "label": "Spine dorsal",
                 "color": "#FF4444",
                 "description": "Extrémité dorsale de l'épine scapulaire",
@@ -21,6 +22,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "spine_ventral",
+                "type": "point",
                 "label": "Spine ventral",
                 "color": "#FF8800",
                 "description": "Extrémité ventrale de l'épine scapulaire",
@@ -28,6 +30,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "acromion",
+                "type": "point",
                 "label": "Acromion",
                 "color": "#FFAA00",
                 "description": "Processus acromion",
@@ -35,6 +38,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "glenoid_center",
+                "type": "point",
                 "label": "Glenoid center",
                 "color": "#44FF44",
                 "description": "Centre de la cavité glénoïde",
@@ -42,6 +46,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "coracoid",
+                "type": "point",
                 "label": "Coracoid",
                 "color": "#4444FF",
                 "description": "Processus coracoïde",
@@ -49,6 +54,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "cranial_angle",
+                "type": "point",
                 "label": "Cranial angle",
                 "color": "#FF44FF",
                 "description": "Angle crânial de la scapula",
@@ -56,6 +62,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "caudal_angle",
+                "type": "point",
                 "label": "Caudal angle",
                 "color": "#44FFFF",
                 "description": "Angle caudal de la scapula",
@@ -63,6 +70,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "medial_border_mid",
+                "type": "zone",
                 "label": "Medial border mid",
                 "color": "#88FF44",
                 "description": "Point médian du bord médial",
@@ -74,6 +82,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
         "PROXIMAL": [
             {
                 "id": "head_center",
+                "type": "point",
                 "label": "Head center",
                 "color": "#FF4444",
                 "description": "Centre de la tête humérale",
@@ -81,6 +90,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "greater_tuberosity",
+                "type": "point",
                 "label": "Greater tuberosity",
                 "color": "#FF8800",
                 "description": "Tubercule majeur (trochiter)",
@@ -88,6 +98,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "lesser_tuberosity",
+                "type": "point",
                 "label": "Lesser tuberosity",
                 "color": "#FFAA00",
                 "description": "Tubercule mineur (trochin)",
@@ -95,6 +106,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "bicipital_groove",
+                "type": "zone",
                 "label": "Bicipital groove",
                 "color": "#44FF44",
                 "description": "Gouttière bicipitale (sillon intertuberculaire)",
@@ -102,6 +114,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "diaphysis_mid",
+                "type": "zone",
                 "label": "Diaphysis mid",
                 "color": "#4444FF",
                 "description": "Point médian de la diaphyse proximale",
@@ -111,6 +124,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
         "ENTIRE": [
             {
                 "id": "head_center",
+                "type": "point",
                 "label": "Head center",
                 "color": "#FF4444",
                 "description": "Centre de la tête humérale",
@@ -118,6 +132,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "greater_tuberosity",
+                "type": "point",
                 "label": "Greater tuberosity",
                 "color": "#FF8800",
                 "description": "Tubercule majeur (trochiter)",
@@ -125,6 +140,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "lesser_tuberosity",
+                "type": "point",
                 "label": "Lesser tuberosity",
                 "color": "#FFAA00",
                 "description": "Tubercule mineur (trochin)",
@@ -132,6 +148,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "bicipital_groove",
+                "type": "zone",
                 "label": "Bicipital groove",
                 "color": "#44FF44",
                 "description": "Gouttière bicipitale (sillon intertuberculaire)",
@@ -139,6 +156,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "diaphysis_mid",
+                "type": "zone",
                 "label": "Diaphysis mid",
                 "color": "#4444FF",
                 "description": "Point médian de la diaphyse proximale",
@@ -146,6 +164,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "medial_epicondyle",
+                "type": "point",
                 "label": "Medial epicondyle",
                 "color": "#FF44FF",
                 "description": "Épicondyle médial",
@@ -153,6 +172,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "lateral_epicondyle",
+                "type": "point",
                 "label": "Lateral epicondyle",
                 "color": "#44FFFF",
                 "description": "Épicondyle latéral",
@@ -160,6 +180,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "trochlea",
+                "type": "point",
                 "label": "Trochlea",
                 "color": "#88FF44",
                 "description": "Trochlée humérale",
@@ -171,6 +192,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
         "PROXIMAL": [
             {
                 "id": "femoral_head_center",
+                "type": "point",
                 "label": "Femoral head center",
                 "color": "#FF4444",
                 "description": "Centre de la tête fémorale",
@@ -178,6 +200,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "greater_trochanter",
+                "type": "point",
                 "label": "Greater trochanter",
                 "color": "#FF8800",
                 "description": "Grand trochanter",
@@ -185,6 +208,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "lesser_trochanter",
+                "type": "point",
                 "label": "Lesser trochanter",
                 "color": "#FFAA00",
                 "description": "Petit trochanter",
@@ -192,6 +216,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "fovea_capitis",
+                "type": "point",
                 "label": "Fovea capitis",
                 "color": "#44FF44",
                 "description": "Fovéa de la tête fémorale",
@@ -199,6 +224,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "neck_midpoint",
+                "type": "point",
                 "label": "Neck midpoint",
                 "color": "#4444FF",
                 "description": "Point médian du col fémoral",
@@ -206,6 +232,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "diaphysis_mid",
+                "type": "zone",
                 "label": "Diaphysis mid",
                 "color": "#FF44FF",
                 "description": "Point médian de la diaphyse proximale",
@@ -215,6 +242,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
         "DISTAL": [
             {
                 "id": "medial_condyle",
+                "type": "point",
                 "label": "Medial condyle",
                 "color": "#FF4444",
                 "description": "Condyle médial",
@@ -222,6 +250,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "lateral_condyle",
+                "type": "point",
                 "label": "Lateral condyle",
                 "color": "#FF8800",
                 "description": "Condyle latéral",
@@ -229,6 +258,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "intercondylar_fossa",
+                "type": "zone",
                 "label": "Intercondylar fossa",
                 "color": "#FFAA00",
                 "description": "Fosse intercondylaire",
@@ -236,6 +266,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "medial_epicondyle",
+                "type": "point",
                 "label": "Medial epicondyle",
                 "color": "#44FF44",
                 "description": "Épicondyle médial",
@@ -243,6 +274,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "lateral_epicondyle",
+                "type": "point",
                 "label": "Lateral epicondyle",
                 "color": "#4444FF",
                 "description": "Épicondyle latéral",
@@ -250,6 +282,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "diaphysis_mid",
+                "type": "zone",
                 "label": "Diaphysis mid",
                 "color": "#FF44FF",
                 "description": "Point médian de la diaphyse distale",
@@ -261,6 +294,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
         "PROXIMAL": [
             {
                 "id": "fibular_head",
+                "type": "point",
                 "label": "Fibular head",
                 "color": "#FF4444",
                 "description": "Tête de la fibula",
@@ -268,6 +302,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "fibular_neck",
+                "type": "point",
                 "label": "Fibular neck",
                 "color": "#FF8800",
                 "description": "Col de la fibula",
@@ -275,6 +310,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "styloid_process",
+                "type": "point",
                 "label": "Styloid process",
                 "color": "#FFAA00",
                 "description": "Processus styloïde",
@@ -282,6 +318,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "diaphysis_mid",
+                "type": "zone",
                 "label": "Diaphysis mid",
                 "color": "#44FF44",
                 "description": "Point médian de la diaphyse proximale",
@@ -291,6 +328,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
         "DISTAL": [
             {
                 "id": "lateral_malleolus_tip",
+                "type": "point",
                 "label": "Lateral malleolus tip",
                 "color": "#FF4444",
                 "description": "Pointe de la malléole latérale",
@@ -298,6 +336,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "malleolar_fossa",
+                "type": "zone",
                 "label": "Malleolar fossa",
                 "color": "#FF8800",
                 "description": "Fosse malléolaire",
@@ -305,6 +344,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "diaphysis_mid",
+                "type": "zone",
                 "label": "Diaphysis mid",
                 "color": "#FFAA00",
                 "description": "Point médian de la diaphyse distale",
@@ -314,6 +354,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
         "ENTIRE": [
             {
                 "id": "fibular_head",
+                "type": "point",
                 "label": "Fibular head",
                 "color": "#FF4444",
                 "description": "Tête de la fibula",
@@ -321,6 +362,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "lateral_malleolus_tip",
+                "type": "point",
                 "label": "Lateral malleolus tip",
                 "color": "#FF8800",
                 "description": "Pointe de la malléole latérale",
@@ -328,6 +370,7 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
             },
             {
                 "id": "diaphysis_mid",
+                "type": "zone",
                 "label": "Diaphysis mid",
                 "color": "#FFAA00",
                 "description": "Point médian de la diaphyse",

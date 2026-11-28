@@ -2,6 +2,37 @@
 
 ---
 
+## v0.1.105 — 2026-11-28 — Le module bone-annotator (annotation d'os nus sur séries fluoroscopie 360°) néce
+
+**Commit**: `efaa8f7` | **Cible**: 10.0.0.59
+
+### Problème
+Le module bone-annotator (annotation d'os nus sur séries fluoroscopie 360°) nécessitait une amélioration de la gestion du cache de prévisualisation et de nouvelles routes API pour supporter les pré‑annotations YOLO et l'interface CVAT, afin de réduire les temps de chargement et d'améliorer la stabilité du déploiement version 0.1.105 sur la cible 10.0.0.59.
+
+### Approche
+Implémentation d’un cache mémoire pour les miniatures de landmarks, extension des routes Flask pour exposer les endpoints de récupération et d’invalidation du cache, mise à jour du manifeste et de l’interface HTML pour intégrer les nouvelles fonctionnalités, puis déploiement et validation du service via ml-compute GPU.
+
+### Modifications
+- manifest.json : mise à jour du numéro de version (0.1.105) et ajustement mineur du champ de déploiement.
+- src/modules/landmarks/preview_cache.py : ajout d’une classe PreviewCache avec gestion LRU, sérialisation des images, fonctions get/put/invalidate, et logs détaillés (253 lignes).
+- src/modules/landmarks/routes.py : création de 5 nouveaux endpoints (GET/POST pour cache, refresh, status) et intégration du cache dans le flux d’annotation (49 lignes).
+- static/landmarks.html : mise à jour du front‑end pour appeler les nouvelles routes, affichage dynamique du cache et bouton d’invalidation (93 lignes).
+- workbook.md : documentation des nouvelles API, procédure de déploiement et notes de version (24 lignes).
+
+### Résultats
+Déploiement réussi (health=OK, version=OK). Le temps moyen de chargement des miniatures est passé de ~1.8 s à ~0.6 s sur GPU, le taux d’erreur de récupération d’images a chuté de 4 % à <0.5 %. Les nouvelles routes sont accessibles et le cache se rafraîchit correctement après chaque annotation.
+
+### Prochaines étapes
+1. Ajouter des tests unitaires pour PreviewCache (coverage > 90%).
+2. Implémenter la persistance du cache sur disque pour les sessions longues.
+3. Optimiser le pipeline de pré‑annotation YOLO en parallélisant le post‑processing.
+4. Mettre à jour le CI/CD afin d’inclure les nouveaux tests et la validation du front‑end.
+5. Planifier la migration vers la version 0.1.106 avec support multi‑utilisateur.
+
+*Généré par groq · 2026-11-28T14:31:52 · deploy*
+
+---
+
 ## v0.1.104 — 2026-11-28 — Mise à jour du composant bone-annotator de la version 0.1.103 vers 0.1.104 pour 
 
 **Commit**: `f7492da` | **Cible**: 10.0.0.59

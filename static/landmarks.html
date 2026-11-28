@@ -8,168 +8,73 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #1a1d23;
-            color: #e0e0e0;
-            height: 100vh;
-            overflow: hidden;
+            background: #1a1d23; color: #e0e0e0; height: 100vh; overflow: hidden;
         }
-
-        /* === LAYOUT 3 COLONNES === */
         .app { display: flex; height: 100vh; }
         .sidebar { width: 260px; background: #21252b; border-right: 1px solid #333; display: flex; flex-direction: column; }
         .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
         .formula-panel { width: 240px; background: #21252b; border-left: 1px solid #333; overflow-y: auto; padding: 12px; }
-
-        /* === HEADER === */
-        .top-bar {
-            background: #282c34;
-            padding: 8px 16px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border-bottom: 1px solid #333;
-        }
+        .top-bar { background: #282c34; padding: 8px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #333; }
         .top-bar h1 { font-size: 16px; color: #e67e22; white-space: nowrap; }
         .top-bar .sep { color: #555; }
-
-        /* === SIDEBAR === */
         .sidebar-header { padding: 12px; border-bottom: 1px solid #333; }
         .sidebar-header h2 { font-size: 13px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
         .filter-row { display: flex; gap: 6px; margin-bottom: 6px; }
-        .filter-row select {
-            flex: 1; background: #2c313a; border: 1px solid #444; color: #e0e0e0;
-            padding: 4px 6px; border-radius: 4px; font-size: 12px;
-        }
+        .filter-row select { flex: 1; background: #2c313a; border: 1px solid #444; color: #e0e0e0; padding: 4px 6px; border-radius: 4px; font-size: 12px; }
         .acq-list { flex: 1; overflow-y: auto; padding: 4px 0; }
-        .acq-item {
-            padding: 8px 12px; cursor: pointer; border-left: 3px solid transparent;
-            display: flex; align-items: center; gap: 8px; font-size: 13px;
-            transition: background .15s;
-        }
+        .acq-item { padding: 8px 12px; cursor: pointer; border-left: 3px solid transparent; display: flex; align-items: center; gap: 8px; font-size: 13px; transition: background .15s; }
         .acq-item:hover { background: #2c313a; }
         .acq-item.active { background: #2c313a; border-left-color: #e67e22; }
-        .acq-badge {
-            width: 18px; height: 18px; border-radius: 50%; display: flex;
-            align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0;
-        }
+        .acq-badge { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
         .badge-none { background: #444; color: #888; }
         .badge-partial { background: #856404; color: #ffc107; }
         .badge-complete { background: #155724; color: #28a745; }
-
-        /* === TABS === */
-        .view-tabs {
-            display: flex; gap: 0; background: #282c34; border-bottom: 1px solid #333;
-        }
-        .view-tab {
-            padding: 8px 20px; cursor: pointer; font-size: 13px; color: #888;
-            border-bottom: 2px solid transparent; transition: all .15s;
-            user-select: none;
-        }
-        .view-tab:hover { color: #ccc; }
-        .view-tab.active { color: #e67e22; border-bottom-color: #e67e22; }
-
-        /* === CANVAS AREA === */
-        .canvas-wrapper {
-            flex: 1; display: flex; align-items: center; justify-content: center;
-            background: #1a1d23; position: relative; overflow: hidden;
-        }
-        #frameCanvas { cursor: crosshair; max-width: 100%; max-height: 100%; }
-        .canvas-info {
-            position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-            background: rgba(0,0,0,0.7); padding: 4px 12px; border-radius: 12px;
-            font-size: 11px; color: #aaa;
-        }
-
-        /* === SLIDER === */
-        .slider-bar {
-            background: #282c34; padding: 8px 16px; border-top: 1px solid #333;
-            display: flex; align-items: center; gap: 12px;
-        }
-        .slider-bar input[type=range] { flex: 1; accent-color: #e67e22; }
-        .slider-label { font-size: 12px; color: #aaa; min-width: 90px; text-align: center; }
-
-        /* === LANDMARK PALETTE === */
-        .palette {
-            background: #282c34; padding: 8px 16px; border-top: 1px solid #333;
-            display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-        }
+        .canvas-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; background: #1a1d23; position: relative; overflow: hidden; }
+        #frameCanvas { max-width: 100%; max-height: 100%; }
+        .canvas-info { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); padding: 4px 12px; border-radius: 12px; font-size: 11px; color: #aaa; }
+        /* Key view markers on slider */
+        .key-view-marks { position: absolute; top: 0; left: 0; right: 0; height: 4px; pointer-events: none; }
+        .key-view-mark { position: absolute; width: 3px; height: 100%; background: #e67e22; border-radius: 1px; }
+        /* Transport bar */
+        .transport-bar { background: #282c34; padding: 6px 16px; border-top: 1px solid #333; display: flex; align-items: center; gap: 10px; position: relative; }
+        .transport-bar input[type=range] { flex: 1; accent-color: #e67e22; }
+        .transport-label { font-size: 12px; color: #aaa; min-width: 110px; text-align: center; }
+        .btn-play { width: 32px; height: 32px; border: none; border-radius: 50%; background: #e67e22; color: #fff; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+        .btn-play:hover { background: #d35400; }
+        .palette { background: #282c34; padding: 8px 16px; border-top: 1px solid #333; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .palette-title { font-size: 11px; color: #666; margin-right: 8px; text-transform: uppercase; }
-        .lm-chip {
-            display: flex; align-items: center; gap: 4px; padding: 3px 8px;
-            border-radius: 12px; cursor: pointer; font-size: 11px;
-            border: 2px solid transparent; transition: all .15s; user-select: none;
-            background: #2c313a;
-        }
+        .lm-chip { display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 12px; cursor: pointer; font-size: 11px; border: 2px solid transparent; transition: all .15s; user-select: none; background: #2c313a; }
         .lm-chip:hover { background: #363b44; }
         .lm-chip.active { border-color: #fff; }
         .lm-chip.placed { opacity: 0.6; }
         .lm-chip .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-
-        /* === TOOLBAR === */
-        .toolbar {
-            background: #282c34; padding: 6px 16px; border-top: 1px solid #333;
-            display: flex; gap: 8px; align-items: center;
-        }
-        .btn {
-            padding: 6px 14px; border: none; border-radius: 4px; cursor: pointer;
-            font-size: 12px; font-weight: 500; transition: all .15s;
-        }
+        .lm-chip .zone-icon { font-size: 9px; color: #888; margin-left: 2px; }
+        .toolbar { background: #282c34; padding: 6px 16px; border-top: 1px solid #333; display: flex; gap: 8px; align-items: center; }
+        .btn { padding: 6px 14px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 500; transition: all .15s; }
         .btn-primary { background: #e67e22; color: #fff; }
         .btn-primary:hover { background: #d35400; }
-        .btn-secondary { background: #2c313a; color: #ccc; border: 1px solid #444; }
-        .btn-secondary:hover { background: #363b44; }
         .btn-danger { background: #c0392b; color: #fff; }
         .btn-danger:hover { background: #a93226; }
         .toolbar .spacer { flex: 1; }
         .toolbar .shortcut { font-size: 10px; color: #666; padding: 2px 6px; background: #1a1d23; border-radius: 3px; }
-
-        /* === FORMULA PANEL === */
         .formula-panel h3 { font-size: 13px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
-        .formula-item {
-            padding: 8px; margin-bottom: 6px; border-radius: 6px;
-            background: #2c313a; font-size: 12px;
-        }
+        .formula-item { padding: 8px; margin-bottom: 6px; border-radius: 6px; background: #2c313a; font-size: 12px; }
         .formula-item.satisfied { border-left: 3px solid #28a745; }
         .formula-item.missing { border-left: 3px solid #dc3545; }
         .formula-name { font-weight: 600; margin-bottom: 4px; }
         .formula-detail { color: #888; font-size: 11px; }
         .formula-missing-lm { color: #dc3545; font-size: 11px; }
-
-        /* === CACHE BAR === */
-        .cachebar {
-            height: 16px; background: #1a1d23; border-radius: 8px; overflow: hidden;
-            position: relative; min-width: 140px; flex: 1;
-        }
-        .cachebar > i {
-            display: block; height: 100%; width: 0; background: #e67e22;
-            transition: width .3s; border-radius: 8px;
-        }
-        .cachebar > .lbl {
-            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-            font-size: 9px; line-height: 16px; text-align: center; color: #ccc;
-            white-space: nowrap; overflow: hidden;
-        }
-
-        /* === TOAST === */
-        .toast {
-            position: fixed; bottom: 20px; right: 20px; padding: 10px 20px;
-            border-radius: 6px; font-size: 13px; z-index: 999;
-            opacity: 0; transition: opacity .3s;
-        }
+        .cachebar { height: 16px; background: #1a1d23; border-radius: 8px; overflow: hidden; position: relative; min-width: 140px; flex: 1; }
+        .cachebar > i { display: block; height: 100%; width: 0; background: #e67e22; transition: width .3s; border-radius: 8px; }
+        .cachebar > .lbl { position: absolute; top: 0; left: 0; right: 0; bottom: 0; font-size: 9px; line-height: 16px; text-align: center; color: #ccc; white-space: nowrap; overflow: hidden; }
+        .toast { position: fixed; bottom: 20px; right: 20px; padding: 10px 20px; border-radius: 6px; font-size: 13px; z-index: 999; opacity: 0; transition: opacity .3s; }
         .toast.show { opacity: 1; }
         .toast.ok { background: #155724; color: #d4edda; }
         .toast.err { background: #721c24; color: #f8d7da; }
-
-        /* === EMPTY STATE === */
-        .empty-state {
-            display: flex; align-items: center; justify-content: center;
-            flex: 1; color: #555; font-size: 14px; text-align: center;
-        }
     </style>
 </head>
 <body>
 <div class="app">
-    <!-- SIDEBAR -->
     <div class="sidebar">
         <div class="sidebar-header">
             <h2>Acquisitions</h2>
@@ -180,8 +85,6 @@
         </div>
         <div class="acq-list" id="acqList"></div>
     </div>
-
-    <!-- MAIN -->
     <div class="main-area">
         <div class="top-bar">
             <h1>Landmarks 2D</h1>
@@ -194,175 +97,140 @@
                 <span class="lbl" id="cacheBarLbl"></span>
             </div>
         </div>
-
-        <!-- TABS -->
-        <div class="view-tabs" id="viewTabs">
-            <div class="view-tab active" data-view="0">0&deg;</div>
-            <div class="view-tab" data-view="90">90&deg;</div>
-            <div class="view-tab" data-view="180">180&deg;</div>
-            <div class="view-tab" data-view="270">270&deg;</div>
-            <div class="view-tab" data-view="verify">Verification</div>
-        </div>
-
-        <!-- CANVAS -->
         <div class="canvas-wrapper" id="canvasWrapper">
             <canvas id="frameCanvas" width="800" height="800"></canvas>
             <div class="canvas-info" id="canvasInfo">Frame 0 / 0</div>
         </div>
-
-        <!-- SLIDER (verification mode) -->
-        <div class="slider-bar" id="sliderBar" style="display:none;">
-            <input type="range" id="frameSlider" min="0" max="899" value="0">
-            <span class="slider-label" id="sliderLabel">Frame 0 / 900</span>
+        <!-- Transport: play + slider + frame label -->
+        <div class="transport-bar">
+            <button class="btn-play" id="btnPlay" title="Espace">&#9654;</button>
+            <input type="range" id="frameSlider" min="0" max="0" value="0">
+            <span class="transport-label" id="sliderLabel">0 / 0</span>
         </div>
-
-        <!-- PALETTE -->
-        <div class="palette" id="palette">
-            <span class="palette-title">Landmarks</span>
-        </div>
-
-        <!-- TOOLBAR -->
+        <div class="palette" id="palette"><span class="palette-title">Landmarks</span></div>
         <div class="toolbar">
             <button class="btn btn-primary" id="btnSave" title="Ctrl+S">Sauvegarder</button>
             <button class="btn btn-primary" id="btnPropagate" title="P">Propager</button>
-            <button class="btn btn-danger" id="btnDelete" title="Suppr">Retirer point</button>
+            <button class="btn btn-danger" id="btnDelete" title="Suppr">Retirer</button>
             <span class="spacer"></span>
-            <span class="shortcut">1-4: vues</span>
+            <span class="shortcut">Espace: play/pause</span>
             <span class="shortcut">Tab: landmark</span>
             <span class="shortcut">P: propager</span>
-            <span class="shortcut">S: sauver</span>
+            <span class="shortcut">Ctrl+S: sauver</span>
             <span class="shortcut">Suppr: retirer</span>
         </div>
     </div>
-
-    <!-- FORMULA PANEL -->
     <div class="formula-panel" id="formulaPanel">
         <h3>Formules</h3>
-        <div id="formulaList">
-            <div style="color:#555;font-size:12px;">Selectionnez une acquisition</div>
-        </div>
+        <div id="formulaList"><div style="color:#555;font-size:12px;">Selectionnez une acquisition</div></div>
     </div>
 </div>
-
 <div class="toast" id="toast"></div>
 
 <script>
 (function() {
     "use strict";
-
-    // === CONFIG ===
     const ROTATION_PROXY = "http://10.0.0.59:9474";
     const BASE = "/api/landmarks";
+    const PLAY_FPS = 15;
+    const DRAG_THRESHOLD = 6;
 
     // === STATE ===
-    let acquisitions = [];
-    let supportedCombos = new Set(); // "bone_type/REGION" combos with catalogs
-    let currentAcq = null;         // {id, bone_type, region, frame_count, ...}
-    let catalog = [];              // landmark defs for current bone
-    let annotations = null;        // full annotation data
-    let currentView = "0";         // "0","90","180","270","verify"
-    let selectedLmIdx = 0;         // index in catalog
-    let calibration = null;        // key view frame indices from bone-rotation
-    let verifyFrame = 0;
-    let frameImage = new Image();
-    let imageLoaded = false;
-    let prefetchTimer = null;
-    let cacheReady = false;
+    let acquisitions = [], supportedCombos = new Set();
+    let currentAcq = null, catalog = [], annotations = null;
+    let currentFrame = 0, selectedLmIdx = 0;
+    let calibration = null;
+    let frameImage = new Image(), imageLoaded = false;
+    let prefetchTimer = null, cacheReady = false;
+    let playing = false, playTimer = null;
+    // Drag state
+    let dragging = null; // {lmId, startX, startY}
+    let dragMoved = false;
+    // Zone draw state
+    let drawingZone = null; // {lmId, x0, y0, x1, y1}
 
     const canvas = document.getElementById("frameCanvas");
     const ctx = canvas.getContext("2d");
+    const slider = document.getElementById("frameSlider");
 
     // === HELPERS ===
-    function toast(msg, ok = true) {
+    function toast(msg, ok=true) {
         const t = document.getElementById("toast");
         t.textContent = msg;
         t.className = "toast show " + (ok ? "ok" : "err");
         setTimeout(() => t.className = "toast", 2500);
     }
-
-    async function api(path, opts = {}) {
-        const url = path.startsWith("http") ? path : path;
-        const resp = await fetch(url, {
-            headers: { "Content-Type": "application/json" },
-            ...opts,
-        });
+    async function api(path, opts={}) {
+        const resp = await fetch(path, { headers: {"Content-Type":"application/json"}, ...opts });
         if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);
         return resp.json();
     }
+    function canvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: Math.round((e.clientX - rect.left) * canvas.width / rect.width),
+            y: Math.round((e.clientY - rect.top) * canvas.height / rect.height),
+        };
+    }
+    function currentKeyView() {
+        // Which key view is this frame closest to?
+        if (!calibration || !calibration.views) return null;
+        for (const [deg, v] of Object.entries(calibration.views)) {
+            if (v.frame_index === currentFrame) return deg;
+        }
+        return null;
+    }
+    function getLandmarksForFrame() {
+        if (!annotations) return {};
+        // Check key views
+        for (const [deg, kv] of Object.entries(annotations.key_views || {})) {
+            if (kv.frame_index === currentFrame) return kv.landmarks || {};
+        }
+        // Check propagated
+        const pf = (annotations.propagated || {}).frames || {};
+        return pf[String(currentFrame)] || {};
+    }
+    function isKeyViewFrame() { return currentKeyView() !== null; }
 
     // === ACQUISITIONS ===
     async function loadAcquisitions() {
-        // Load supported bone/region combos from catalog
         try {
             const supported = await api(BASE + "/catalog/supported");
             supportedCombos.clear();
-            for (const bone of supported) {
-                for (const region of bone.regions) {
-                    supportedCombos.add(bone.bone_type + "/" + region);
-                }
-            }
-        } catch (e) {
-            console.warn("Failed to load supported bones:", e);
-        }
-
+            for (const bone of supported) for (const r of bone.regions) supportedCombos.add(bone.bone_type+"/"+r);
+        } catch(e) {}
         try {
             const raw = await api("/api/bonestore/acquisitions");
             const list = raw.acquisitions || raw;
-            acquisitions = list.map(a => ({
-                ...a,
-                bone_type: (a.bone_type || "").toLowerCase(),
-                region: (a.region || "").toUpperCase(),
-            }));
-        } catch (e) {
-            console.error("Failed to load acquisitions:", e);
-            acquisitions = [];
-        }
-        // Load coverage
+            acquisitions = list.map(a => ({...a, bone_type:(a.bone_type||"").toLowerCase(), region:(a.region||"").toUpperCase()}));
+        } catch(e) { acquisitions = []; }
         let coverage = [];
-        try {
-            coverage = await api(BASE + "/coverage");
-        } catch (e) { /* ok */ }
+        try { coverage = await api(BASE+"/coverage"); } catch(e) {}
         const coverageMap = {};
         for (const c of coverage) coverageMap[c.acq_id] = c;
-
-        // Populate filters
-        const bones = [...new Set(acquisitions.map(a => a.bone_type))];
-        const regions = [...new Set(acquisitions.map(a => a.region.toUpperCase()))];
-        const fb = document.getElementById("filterBone");
-        const fr = document.getElementById("filterRegion");
-        fb.innerHTML = '<option value="">Tous os</option>' + bones.map(b => `<option value="${b}">${b}</option>`).join("");
-        fr.innerHTML = '<option value="">Toutes regions</option>' + regions.map(r => `<option value="${r}">${r}</option>`).join("");
-
+        const bones = [...new Set(acquisitions.map(a=>a.bone_type))];
+        const regions = [...new Set(acquisitions.map(a=>a.region))];
+        const fb = document.getElementById("filterBone"), fr = document.getElementById("filterRegion");
+        fb.innerHTML = '<option value="">Tous os</option>' + bones.map(b=>`<option value="${b}">${b}</option>`).join("");
+        fr.innerHTML = '<option value="">Toutes regions</option>' + regions.map(r=>`<option value="${r}">${r}</option>`).join("");
         renderAcqList(coverageMap);
-
         fb.onchange = fr.onchange = () => renderAcqList(coverageMap);
     }
-
     function renderAcqList(coverageMap) {
-        const fb = document.getElementById("filterBone").value;
-        const fr = document.getElementById("filterRegion").value;
-        const list = document.getElementById("acqList");
+        const fb = document.getElementById("filterBone").value, fr = document.getElementById("filterRegion").value;
         let filtered = acquisitions;
-        if (fb) filtered = filtered.filter(a => a.bone_type === fb);
-        if (fr) filtered = filtered.filter(a => a.region.toUpperCase() === fr);
-
-        // Only show acquisitions that have a landmark catalog
-        filtered = filtered.filter(a => {
-            return supportedCombos.has(a.bone_type + "/" + a.region);
-        });
-
+        if (fb) filtered = filtered.filter(a=>a.bone_type===fb);
+        if (fr) filtered = filtered.filter(a=>a.region===fr);
+        filtered = filtered.filter(a=>supportedCombos.has(a.bone_type+"/"+a.region));
+        const list = document.getElementById("acqList");
         list.innerHTML = filtered.map(a => {
-            const c = coverageMap[a.id] || {};
-            const st = c.status || "none";
-            const badge = st === "complete" ? "complete" : st === "partial" ? "partial" : "none";
-            const icon = st === "complete" ? "&check;" : st === "partial" ? "&#9684;" : "&#9675;";
-            const active = currentAcq && currentAcq.id === a.id ? " active" : "";
+            const c = coverageMap[a.id]||{}, st = c.status||"none";
+            const badge = st==="complete"?"complete":st==="partial"?"partial":"none";
+            const icon = st==="complete"?"&check;":st==="partial"?"&#9684;":"&#9675;";
+            const active = currentAcq && currentAcq.id===a.id ? " active":"";
             return `<div class="acq-item${active}" data-id="${a.id}" data-bone="${a.bone_type}" data-region="${a.region}">
-                <span class="acq-badge badge-${badge}">${icon}</span>
-                <span>${a.id}</span>
-            </div>`;
+                <span class="acq-badge badge-${badge}">${icon}</span><span>${a.id}</span></div>`;
         }).join("");
-
         list.querySelectorAll(".acq-item").forEach(el => {
             el.onclick = () => selectAcquisition(el.dataset.id, el.dataset.bone, el.dataset.region);
         });
@@ -370,384 +238,335 @@
 
     // === SELECT ACQUISITION ===
     async function selectAcquisition(acqId, boneType, region) {
-        currentAcq = acquisitions.find(a => a.id === acqId);
+        stopPlay();
+        currentAcq = acquisitions.find(a=>a.id===acqId);
         if (!currentAcq) return;
-
         document.getElementById("currentAcq").textContent = acqId;
-        document.getElementById("currentBoneInfo").textContent = `${boneType} / ${region.toUpperCase()}`;
-
-        // Mark active in list
-        document.querySelectorAll(".acq-item").forEach(el => el.classList.toggle("active", el.dataset.id === acqId));
-
-        // Load catalog
-        try {
-            catalog = await api(`${BASE}/catalog/${boneType}/${region.toUpperCase()}`);
-        } catch (e) {
-            toast("Catalogue introuvable", false);
-            catalog = [];
-        }
-
-        // Load calibration from bone-rotation (key view frame indices)
+        document.getElementById("currentBoneInfo").textContent = `${boneType} / ${region}`;
+        document.querySelectorAll(".acq-item").forEach(el=>el.classList.toggle("active",el.dataset.id===acqId));
+        try { catalog = await api(`${BASE}/catalog/${boneType}/${region}`); } catch(e) { catalog = []; }
         try {
             calibration = await api(`${ROTATION_PROXY}/api/calibration/${acqId}`);
-        } catch (e) {
-            console.warn("No calibration data, using defaults");
-            calibration = { views: { "0": { frame_index: 0 }, "90": { frame_index: 225 }, "180": { frame_index: 450 }, "270": { frame_index: 675 } } };
+        } catch(e) {
+            const n = currentAcq.frame_count||900;
+            calibration = {views:{"0":{frame_index:0},"90":{frame_index:Math.round(n/4)},"180":{frame_index:Math.round(n/2)},"270":{frame_index:Math.round(3*n/4)}}};
         }
-
-        // Load existing annotations
-        try {
-            annotations = await api(`${BASE}/${acqId}`);
-            if (annotations.status === "empty") annotations = null;
-        } catch (e) {
-            annotations = null;
-        }
-
-        // If no annotations, init structure
-        if (!annotations) {
-            annotations = {
-                schema: "landmarks_2d_v1",
-                bone_type: boneType,
-                region: region.toUpperCase(),
-                image_size: 1380,
-                key_views: {},
-            };
-        }
-
+        try { annotations = await api(`${BASE}/${acqId}`); if (annotations.status==="empty") annotations=null; } catch(e) { annotations=null; }
+        if (!annotations) annotations = {schema:"landmarks_2d_v1", bone_type:boneType, region:region, image_size:1380, key_views:{}};
+        const totalFrames = currentAcq.frame_count||900;
+        slider.max = totalFrames - 1;
+        currentFrame = 0; slider.value = 0;
         selectedLmIdx = 0;
-        currentView = "0";
-        setActiveTab("0");
         renderPalette();
-        loadFormulas(boneType, region.toUpperCase());
-        loadCurrentView();
-
-        // Start background prefetch for all frames
-        const totalFrames = currentAcq.frame_count || 900;
+        loadFormulas(boneType, region);
+        goToFrame(0);
         startPrefetch(acqId, totalFrames);
+    }
+
+    // === TRANSPORT ===
+    function goToFrame(idx) {
+        if (!currentAcq) return;
+        const max = currentAcq.frame_count||900;
+        currentFrame = Math.max(0, Math.min(idx, max-1));
+        slider.value = currentFrame;
+        const kv = currentKeyView();
+        const kvLabel = kv ? ` [${kv}deg]` : "";
+        document.getElementById("sliderLabel").textContent = `${currentFrame} / ${max}${kvLabel}`;
+        document.getElementById("canvasInfo").textContent = `Frame ${currentFrame} / ${max}${kvLabel}`;
+        loadFrame(currentFrame);
+        renderPalette(); // update placed status for this frame
+    }
+    function startPlay() {
+        if (!currentAcq) return;
+        playing = true;
+        document.getElementById("btnPlay").innerHTML = "&#9646;&#9646;";
+        playTimer = setInterval(() => {
+            const max = (currentAcq.frame_count||900)-1;
+            if (currentFrame >= max) { stopPlay(); return; }
+            goToFrame(currentFrame + 1);
+        }, 1000/PLAY_FPS);
+    }
+    function stopPlay() {
+        playing = false;
+        document.getElementById("btnPlay").innerHTML = "&#9654;";
+        if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    }
+    function togglePlay() { playing ? stopPlay() : startPlay(); }
+    document.getElementById("btnPlay").onclick = togglePlay;
+    slider.addEventListener("input", () => { stopPlay(); goToFrame(parseInt(slider.value)); });
+
+    // === FRAME LOADING ===
+    function loadFrame(frameIdx) {
+        if (!currentAcq) return;
+        imageLoaded = false;
+        const url = `${BASE}/preview/${currentAcq.id}/frame/${frameIdx}?v=${Date.now()}`;
+        frameImage = new Image();
+        frameImage.onload = () => { imageLoaded = true; canvas.width = frameImage.naturalWidth||800; canvas.height = frameImage.naturalHeight||800; draw(); };
+        frameImage.onerror = () => { imageLoaded = false; ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle="#333"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle="#888"; ctx.font="14px sans-serif"; ctx.textAlign="center"; ctx.fillText("Image indisponible (frame "+frameIdx+")",canvas.width/2,canvas.height/2); };
+        frameImage.src = url;
+    }
+
+    // === CACHE PREFETCH ===
+    function updateCacheBar(pct, label) {
+        document.getElementById("cacheBar").style.display = "";
+        document.getElementById("cacheFill").style.width = pct+"%";
+        document.getElementById("cacheBarLbl").textContent = label;
+    }
+    async function startPrefetch(acqId, totalFrames) {
+        if (prefetchTimer) { clearInterval(prefetchTimer); prefetchTimer = null; }
+        cacheReady = false; updateCacheBar(0, "Mise en cache...");
+        try { await api(`${BASE}/preview/${acqId}/prefetch`, {method:"POST", body:JSON.stringify({total_frames:totalFrames})}); } catch(e) { updateCacheBar(0,"Erreur: "+e.message); cacheReady=true; return; }
+        const poll = async () => {
+            if (!currentAcq || currentAcq.id!==acqId) { clearInterval(prefetchTimer); return; }
+            try {
+                const st = await api(`${BASE}/preview/${acqId}/prefetch`);
+                const pct=st.pct||0, done=st.done||0, total=st.total||"?";
+                if (pct>=5 && !cacheReady) cacheReady = true;
+                if (st.status==="ready") { updateCacheBar(100,`Cache pret ${done}/${total} en ${st.elapsed_s||0}s`); clearInterval(prefetchTimer); prefetchTimer=null; cacheReady=true; return; }
+                if (st.status==="error") { updateCacheBar(pct,"Erreur: "+(st.error||"?")); clearInterval(prefetchTimer); prefetchTimer=null; cacheReady=true; return; }
+                updateCacheBar(pct,`Mise en cache ${done}/${total} (${pct.toFixed(0)}%)`);
+            } catch(e) {}
+        };
+        await poll();
+        prefetchTimer = setInterval(poll, totalFrames<=100?400:800);
     }
 
     // === PALETTE ===
     function renderPalette() {
         const pal = document.getElementById("palette");
         pal.innerHTML = '<span class="palette-title">Landmarks</span>';
+        const lms = getLandmarksForFrame();
         catalog.forEach((lm, i) => {
-            const placed = isLandmarkPlaced(lm.id);
+            const placed = lms[lm.id] != null;
+            const isZone = lm.type === "zone";
             const chip = document.createElement("div");
-            chip.className = "lm-chip" + (i === selectedLmIdx ? " active" : "") + (placed ? " placed" : "");
-            chip.innerHTML = `<span class="dot" style="background:${lm.color}"></span>${lm.label}`;
+            chip.className = "lm-chip" + (i===selectedLmIdx?" active":"") + (placed?" placed":"");
+            chip.innerHTML = `<span class="dot" style="background:${lm.color}"></span>${lm.label}${isZone?'<span class="zone-icon">[R]</span>':""}`;
             chip.onclick = () => { selectedLmIdx = i; renderPalette(); };
             pal.appendChild(chip);
         });
     }
-
-    function isLandmarkPlaced(lmId) {
-        if (!annotations || currentView === "verify") return false;
-        const kv = annotations.key_views[currentView];
-        return kv && kv.landmarks && kv.landmarks[lmId] != null;
-    }
-
     function advanceLandmark() {
-        // Auto-advance to next unplaced landmark
+        const lms = getLandmarksForFrame();
         for (let i = 0; i < catalog.length; i++) {
-            const idx = (selectedLmIdx + 1 + i) % catalog.length;
-            if (!isLandmarkPlaced(catalog[idx].id)) {
-                selectedLmIdx = idx;
-                renderPalette();
-                return;
-            }
+            const idx = (selectedLmIdx+1+i) % catalog.length;
+            if (lms[catalog[idx].id] == null) { selectedLmIdx = idx; renderPalette(); return; }
         }
-    }
-
-    // === TABS ===
-    function setActiveTab(view) {
-        currentView = view;
-        document.querySelectorAll(".view-tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
-        const isVerify = view === "verify";
-        document.getElementById("sliderBar").style.display = isVerify ? "flex" : "none";
-    }
-
-    document.getElementById("viewTabs").addEventListener("click", e => {
-        const tab = e.target.closest(".view-tab");
-        if (!tab) return;
-        setActiveTab(tab.dataset.view);
-        loadCurrentView();
-    });
-
-    // === FRAME LOADING ===
-    function getFrameIndex(view) {
-        if (view === "verify") return verifyFrame;
-        if (!calibration || !calibration.views) {
-            const defaults = { "0": 0, "90": 225, "180": 450, "270": 675 };
-            return defaults[view] || 0;
-        }
-        const v = calibration.views[view];
-        return v ? v.frame_index : 0;
-    }
-
-    function loadCurrentView() {
-        if (!currentAcq) return;
-        const frameIdx = getFrameIndex(currentView);
-        loadFrame(frameIdx);
-    }
-
-    function loadFrame(frameIdx) {
-        if (!currentAcq) return;
-        imageLoaded = false;
-        // Use local cache proxy (fetches from bone-rotation on miss)
-        const url = `${BASE}/preview/${currentAcq.id}/frame/${frameIdx}?v=${Date.now()}`;
-        frameImage = new Image();
-        frameImage.onload = () => {
-            imageLoaded = true;
-            canvas.width = frameImage.naturalWidth || 800;
-            canvas.height = frameImage.naturalHeight || 800;
-            draw();
-        };
-        frameImage.onerror = () => {
-            imageLoaded = false;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#333";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#888";
-            ctx.font = "14px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("Image indisponible (frame " + frameIdx + ")", canvas.width / 2, canvas.height / 2);
-        };
-        frameImage.src = url;
-        updateCanvasInfo(frameIdx);
-    }
-
-    // === CACHE PREFETCH ===
-    function updateCacheBar(pct, label) {
-        const bar = document.getElementById("cacheBar");
-        bar.style.display = "";
-        document.getElementById("cacheFill").style.width = pct + "%";
-        document.getElementById("cacheBarLbl").textContent = label;
-    }
-
-    async function startPrefetch(acqId, totalFrames) {
-        if (prefetchTimer) { clearInterval(prefetchTimer); prefetchTimer = null; }
-        cacheReady = false;
-        updateCacheBar(0, "Mise en cache...");
-
-        try {
-            await api(`${BASE}/preview/${acqId}/prefetch`, {
-                method: "POST",
-                body: JSON.stringify({ total_frames: totalFrames }),
-            });
-        } catch (e) {
-            updateCacheBar(0, "Erreur: " + e.message);
-            cacheReady = true;
-            return;
-        }
-
-        const poll = async () => {
-            if (!currentAcq || currentAcq.id !== acqId) {
-                clearInterval(prefetchTimer);
-                return;
-            }
-            try {
-                const st = await api(`${BASE}/preview/${acqId}/prefetch`);
-                const pct = st.pct || 0;
-                const done = st.done || 0;
-                const total = st.total || "?";
-
-                if (pct >= 5 && !cacheReady) {
-                    cacheReady = true;
-                }
-
-                if (st.status === "ready") {
-                    const t = st.elapsed_s ? ` en ${st.elapsed_s}s` : "";
-                    updateCacheBar(100, `Cache pret ${done}/${total}${t}`);
-                    clearInterval(prefetchTimer);
-                    prefetchTimer = null;
-                    cacheReady = true;
-                    return;
-                }
-                if (st.status === "error") {
-                    updateCacheBar(pct, "Erreur: " + (st.error || "?"));
-                    clearInterval(prefetchTimer);
-                    prefetchTimer = null;
-                    cacheReady = true;
-                    return;
-                }
-
-                updateCacheBar(pct, `Mise en cache ${done}/${total} (${pct.toFixed(0)}%)`);
-            } catch (e) { /* ignore poll errors */ }
-        };
-
-        await poll();
-        prefetchTimer = setInterval(poll, totalFrames <= 100 ? 400 : 800);
-    }
-
-    function updateCanvasInfo(frameIdx) {
-        const total = currentAcq ? currentAcq.frame_count || 900 : 0;
-        document.getElementById("canvasInfo").textContent = `Frame ${frameIdx} / ${total}`;
     }
 
     // === DRAWING ===
     function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (imageLoaded) ctx.drawImage(frameImage, 0, 0, canvas.width, canvas.height);
-
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        if (imageLoaded) ctx.drawImage(frameImage,0,0,canvas.width,canvas.height);
         if (!annotations || !catalog.length) return;
-
-        if (currentView === "verify") {
-            drawPropagatedLandmarks();
-        } else {
-            drawKeyViewLandmarks();
-        }
-    }
-
-    function drawKeyViewLandmarks() {
-        const kv = annotations.key_views[currentView];
-        if (!kv || !kv.landmarks) return;
-
+        const lms = getLandmarksForFrame();
+        const isKV = isKeyViewFrame();
         catalog.forEach((lm, i) => {
-            const pt = kv.landmarks[lm.id];
+            const pt = lms[lm.id];
             if (!pt) return;
-            drawPoint(pt.x, pt.y, lm.color, lm.label, i === selectedLmIdx);
+            const alpha = pt.conf != null ? pt.conf : (isKV ? 1.0 : 0.5);
+            if (pt.w != null && pt.h != null) {
+                drawZone(pt.x, pt.y, pt.w, pt.h, lm.color, lm.label, i===selectedLmIdx, alpha);
+            } else {
+                drawPoint(pt.x, pt.y, lm.color, lm.label, i===selectedLmIdx, alpha);
+            }
         });
-    }
-
-    function drawPropagatedLandmarks() {
-        const prop = annotations.propagated;
-        if (!prop || !prop.frames) return;
-        const frameData = prop.frames[String(verifyFrame)];
-        if (!frameData) return;
-
-        catalog.forEach((lm) => {
-            const pt = frameData[lm.id];
-            if (!pt) return;
-            const alpha = pt.conf || 0.5;
-            drawPoint(pt.x, pt.y, lm.color, lm.label, false, alpha);
-        });
-    }
-
-    function drawPoint(x, y, color, label, selected, alpha = 1.0) {
-        const r = selected ? 10 : 7;
-        ctx.save();
-        ctx.globalAlpha = alpha;
-
-        // Outer ring
-        ctx.beginPath();
-        ctx.arc(x, y, r + 2, 0, Math.PI * 2);
-        ctx.strokeStyle = "#000";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Filled circle
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fillStyle = color;
-        ctx.fill();
-        ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        // Label
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#fff";
-        ctx.strokeStyle = "#000";
-        ctx.lineWidth = 3;
-        ctx.strokeText(label, x + r + 4, y + 4);
-        ctx.fillText(label, x + r + 4, y + 4);
-
-        // Selection indicator
-        if (selected) {
-            ctx.beginPath();
-            ctx.arc(x, y, r + 6, 0, Math.PI * 2);
-            ctx.strokeStyle = "#fff";
-            ctx.lineWidth = 1;
-            ctx.setLineDash([3, 3]);
-            ctx.stroke();
+        // Drawing zone preview
+        if (drawingZone) {
+            const lm = catalog.find(l=>l.id===drawingZone.lmId);
+            if (lm) {
+                const x = Math.min(drawingZone.x0, drawingZone.x1), y = Math.min(drawingZone.y0, drawingZone.y1);
+                const w = Math.abs(drawingZone.x1-drawingZone.x0), h = Math.abs(drawingZone.y1-drawingZone.y0);
+                drawZone(x, y, w, h, lm.color, lm.label, true, 0.6);
+            }
         }
-
+    }
+    function drawPoint(x, y, color, label, selected, alpha=1.0) {
+        const r = selected ? 10 : 7;
+        ctx.save(); ctx.globalAlpha = alpha;
+        ctx.beginPath(); ctx.arc(x,y,r+2,0,Math.PI*2); ctx.strokeStyle="#000"; ctx.lineWidth=2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=color; ctx.fill(); ctx.strokeStyle="#fff"; ctx.lineWidth=1.5; ctx.stroke();
+        ctx.font="bold 11px sans-serif"; ctx.textAlign="left"; ctx.fillStyle="#fff"; ctx.strokeStyle="#000"; ctx.lineWidth=3;
+        ctx.strokeText(label, x+r+4, y+4); ctx.fillText(label, x+r+4, y+4);
+        if (selected) { ctx.beginPath(); ctx.arc(x,y,r+6,0,Math.PI*2); ctx.strokeStyle="#fff"; ctx.lineWidth=1; ctx.setLineDash([3,3]); ctx.stroke(); }
+        ctx.restore();
+    }
+    function drawZone(x, y, w, h, color, label, selected, alpha=1.0) {
+        ctx.save(); ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color; ctx.lineWidth = selected ? 3 : 2;
+        if (selected) { ctx.setLineDash([6,3]); } else { ctx.setLineDash([]); }
+        ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = color; ctx.globalAlpha = alpha * 0.15;
+        ctx.fillRect(x, y, w, h);
+        ctx.globalAlpha = alpha;
+        // Label
+        ctx.font = "bold 11px sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3;
+        ctx.strokeText(label, x+2, y-4); ctx.fillText(label, x+2, y-4);
+        // Centroid cross
+        const cx = x+w/2, cy = y+h/2;
+        ctx.setLineDash([]); ctx.strokeStyle = color; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx-6,cy); ctx.lineTo(cx+6,cy); ctx.moveTo(cx,cy-6); ctx.lineTo(cx,cy+6); ctx.stroke();
         ctx.restore();
     }
 
-    // === CANVAS CLICK ===
-    canvas.addEventListener("click", e => {
-        if (!currentAcq || !catalog.length || currentView === "verify") return;
+    // === CANVAS INTERACTION ===
+    function findNearestLandmark(mx, my, threshold=15) {
+        const lms = getLandmarksForFrame();
+        let best = null, bestDist = threshold;
+        for (const lm of catalog) {
+            const pt = lms[lm.id];
+            if (!pt) continue;
+            let cx, cy;
+            if (pt.w != null) { cx = pt.x+pt.w/2; cy = pt.y+pt.h/2; } else { cx = pt.x; cy = pt.y; }
+            const d = Math.hypot(mx-cx, my-cy);
+            if (d < bestDist) { bestDist = d; best = lm.id; }
+        }
+        return best;
+    }
+    function ensureKeyView() {
+        let kv = currentKeyView();
+        if (!kv) {
+            // Use frame index as key
+            kv = String(currentFrame);
+        }
+        if (!annotations.key_views[kv]) {
+            annotations.key_views[kv] = { frame_index: currentFrame, landmarks: {}, operator: "user" };
+        }
+        // Ensure frame_index matches
+        if (annotations.key_views[kv].frame_index !== currentFrame) {
+            // Find or create a view for this exact frame
+            for (const [k, v] of Object.entries(annotations.key_views)) {
+                if (v.frame_index === currentFrame) { kv = k; break; }
+            }
+            if (annotations.key_views[kv].frame_index !== currentFrame) {
+                kv = String(currentFrame);
+                annotations.key_views[kv] = { frame_index: currentFrame, landmarks: {}, operator: "user" };
+            }
+        }
+        return kv;
+    }
 
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        const x = Math.round((e.clientX - rect.left) * scaleX);
-        const y = Math.round((e.clientY - rect.top) * scaleY);
-
+    canvas.addEventListener("mousedown", e => {
+        if (!currentAcq || !catalog.length) return;
+        const {x, y} = canvasCoords(e);
         const lm = catalog[selectedLmIdx];
         if (!lm) return;
 
-        // Ensure key_view structure exists
-        if (!annotations.key_views[currentView]) {
-            annotations.key_views[currentView] = {
-                frame_index: getFrameIndex(currentView),
-                landmarks: {},
-                operator: "user",
-            };
+        // Check if near existing landmark → start drag
+        const nearId = findNearestLandmark(x, y);
+        if (nearId) {
+            dragging = {lmId: nearId, startX: x, startY: y};
+            dragMoved = false;
+            // Select this landmark in palette
+            const idx = catalog.findIndex(l=>l.id===nearId);
+            if (idx >= 0) { selectedLmIdx = idx; renderPalette(); }
+            return;
         }
-        annotations.key_views[currentView].landmarks[lm.id] = {
-            x, y, visible: true,
-        };
 
+        // Zone type → start rectangle draw
+        if (lm.type === "zone") {
+            drawingZone = {lmId: lm.id, x0: x, y0: y, x1: x, y1: y};
+            return;
+        }
+    });
+
+    canvas.addEventListener("mousemove", e => {
+        const {x, y} = canvasCoords(e);
+        // Dragging existing landmark
+        if (dragging) {
+            if (Math.hypot(x-dragging.startX, y-dragging.startY) > DRAG_THRESHOLD) dragMoved = true;
+            if (dragMoved) {
+                const kv = ensureKeyView();
+                const pt = annotations.key_views[kv].landmarks[dragging.lmId];
+                if (pt) {
+                    if (pt.w != null) { pt.x += x-dragging.startX; pt.y += y-dragging.startY; }
+                    else { pt.x = x; pt.y = y; }
+                    dragging.startX = x; dragging.startY = y;
+                    draw();
+                }
+            }
+            return;
+        }
+        // Drawing zone
+        if (drawingZone) {
+            drawingZone.x1 = x; drawingZone.y1 = y;
+            draw();
+            return;
+        }
+        // Cursor style
+        const nearId = findNearestLandmark(x, y);
+        canvas.style.cursor = nearId ? "grab" : "crosshair";
+    });
+
+    canvas.addEventListener("mouseup", e => {
+        const {x, y} = canvasCoords(e);
+        // Finish drag
+        if (dragging) {
+            if (!dragMoved) {
+                // Was a click on existing, not a drag → do nothing special
+            }
+            dragging = null; dragMoved = false;
+            draw(); renderPalette();
+            return;
+        }
+        // Finish zone draw
+        if (drawingZone) {
+            const zx = Math.min(drawingZone.x0, x), zy = Math.min(drawingZone.y0, y);
+            const zw = Math.abs(x - drawingZone.x0), zh = Math.abs(y - drawingZone.y0);
+            if (zw > 10 && zh > 10) {
+                const kv = ensureKeyView();
+                annotations.key_views[kv].landmarks[drawingZone.lmId] = {
+                    x: zx, y: zy, w: zw, h: zh,
+                    cx: Math.round(zx+zw/2), cy: Math.round(zy+zh/2),
+                    visible: true,
+                };
+                advanceLandmark();
+            }
+            drawingZone = null;
+            draw(); renderPalette();
+            return;
+        }
+    });
+
+    canvas.addEventListener("click", e => {
+        if (!currentAcq || !catalog.length || dragging || drawingZone) return;
+        const {x, y} = canvasCoords(e);
+        const lm = catalog[selectedLmIdx];
+        if (!lm || lm.type === "zone") return;
+        // Don't place if near existing (would be a drag end)
+        if (findNearestLandmark(x, y)) return;
+        const kv = ensureKeyView();
+        annotations.key_views[kv].landmarks[lm.id] = {x, y, visible: true};
         advanceLandmark();
         draw();
     });
 
-    // === FRAME SLIDER ===
-    const slider = document.getElementById("frameSlider");
-    slider.addEventListener("input", () => {
-        verifyFrame = parseInt(slider.value);
-        document.getElementById("sliderLabel").textContent = `Frame ${verifyFrame} / ${slider.max}`;
-        loadFrame(verifyFrame);
-    });
-
-    // === SAVE ===
+    // === SAVE / PROPAGATE / DELETE ===
     async function saveAnnotations() {
         if (!currentAcq || !annotations) return;
-        try {
-            await api(`${BASE}/${currentAcq.id}`, {
-                method: "POST",
-                body: JSON.stringify(annotations),
-            });
-            toast("Annotations sauvegardees");
-        } catch (e) {
-            toast("Erreur sauvegarde: " + e.message, false);
-        }
+        try { await api(`${BASE}/${currentAcq.id}`,{method:"POST",body:JSON.stringify(annotations)}); toast("Sauvegarde OK"); } catch(e) { toast("Erreur: "+e.message,false); }
     }
-
-    // === PROPAGATE ===
     async function propagateLandmarks() {
         if (!currentAcq || !annotations) return;
-        // Save first
         await saveAnnotations();
         try {
-            const total = currentAcq.frame_count || 900;
-            const result = await api(`${BASE}/${currentAcq.id}/propagate`, {
-                method: "POST",
-                body: JSON.stringify({ total_frames: total }),
-            });
-            // Reload annotations to get propagated data
+            const total = currentAcq.frame_count||900;
+            const result = await api(`${BASE}/${currentAcq.id}/propagate`,{method:"POST",body:JSON.stringify({total_frames:total})});
             annotations = await api(`${BASE}/${currentAcq.id}`);
-            toast(`Propage: ${result.stats.landmarks_propagated} landmarks sur ${result.stats.frames_with_data} frames`);
-            if (currentView === "verify") loadCurrentView();
-        } catch (e) {
-            toast("Erreur propagation: " + e.message, false);
-        }
+            toast(`Propage: ${result.stats.landmarks_propagated} LM sur ${result.stats.frames_with_data} frames`);
+            draw();
+        } catch(e) { toast("Erreur: "+e.message,false); }
     }
-
-    // === DELETE POINT ===
-    function deleteSelectedPoint() {
-        if (!currentAcq || !annotations || currentView === "verify") return;
+    function deleteSelected() {
+        if (!currentAcq || !annotations) return;
         const lm = catalog[selectedLmIdx];
         if (!lm) return;
-        const kv = annotations.key_views[currentView];
-        if (kv && kv.landmarks && kv.landmarks[lm.id]) {
-            delete kv.landmarks[lm.id];
-            renderPalette();
-            draw();
-            toast(`Point ${lm.label} retire`);
+        // Find key view for current frame
+        for (const [k, kv] of Object.entries(annotations.key_views)) {
+            if (kv.frame_index === currentFrame && kv.landmarks && kv.landmarks[lm.id]) {
+                delete kv.landmarks[lm.id];
+                draw(); renderPalette(); toast(`${lm.label} retire`); return;
+            }
         }
     }
 
@@ -756,74 +575,36 @@
         const list = document.getElementById("formulaList");
         try {
             const data = await api(`${BASE}/formula-status/${boneType}/${region}`);
-            if (data.error) {
-                list.innerHTML = `<div style="color:#888;font-size:12px;">bone-metrics indisponible</div>`;
-                return;
-            }
-            if (!data.formulas || data.formulas.length === 0) {
-                list.innerHTML = `<div style="color:#888;font-size:12px;">Aucune formule configuree</div>`;
-                return;
+            if (data.error || !data.formulas || !data.formulas.length) {
+                list.innerHTML = `<div style="color:#888;font-size:12px;">${data.error||"Aucune formule"}</div>`; return;
             }
             list.innerHTML = data.formulas.map(f => {
-                const cls = f.satisfied ? "satisfied" : "missing";
-                const detail = f.satisfied
-                    ? "Tous les landmarks disponibles"
-                    : `Manquants: ${f.missing.join(", ")}`;
-                return `<div class="formula-item ${cls}">
-                    <div class="formula-name">${f.name || f.id}</div>
-                    <div class="formula-detail">${f.landmarks_needed.length} landmarks</div>
-                    ${!f.satisfied ? `<div class="formula-missing-lm">${detail}</div>` : ""}
-                </div>`;
+                const cls = f.satisfied?"satisfied":"missing";
+                const detail = f.satisfied ? "OK" : `Manquants: ${f.missing.join(", ")}`;
+                return `<div class="formula-item ${cls}"><div class="formula-name">${f.name||f.id}</div><div class="formula-detail">${f.landmarks_needed.length} LM</div>${!f.satisfied?`<div class="formula-missing-lm">${detail}</div>`:""}</div>`;
             }).join("");
-        } catch (e) {
-            list.innerHTML = `<div style="color:#888;font-size:12px;">Erreur: ${e.message}</div>`;
-        }
+        } catch(e) { list.innerHTML = `<div style="color:#888;font-size:12px;">Erreur: ${e.message}</div>`; }
     }
 
     // === BUTTONS ===
     document.getElementById("btnSave").onclick = saveAnnotations;
     document.getElementById("btnPropagate").onclick = propagateLandmarks;
-    document.getElementById("btnDelete").onclick = deleteSelectedPoint;
+    document.getElementById("btnDelete").onclick = deleteSelected;
 
-    // === KEYBOARD SHORTCUTS ===
+    // === KEYBOARD ===
     document.addEventListener("keydown", e => {
-        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
-
-        switch (e.key) {
-            case "1": setActiveTab("0"); loadCurrentView(); break;
-            case "2": setActiveTab("90"); loadCurrentView(); break;
-            case "3": setActiveTab("180"); loadCurrentView(); break;
-            case "4": setActiveTab("270"); loadCurrentView(); break;
-            case "Tab":
-                e.preventDefault();
-                selectedLmIdx = (selectedLmIdx + 1) % catalog.length;
-                renderPalette();
-                break;
-            case "p": case "P":
-                if (!e.ctrlKey) propagateLandmarks();
-                break;
-            case "s":
-                if (e.ctrlKey) { e.preventDefault(); saveAnnotations(); }
-                break;
-            case "Delete": case "Backspace":
-                deleteSelectedPoint();
-                break;
-            case "ArrowLeft":
-                if (currentView === "verify") {
-                    verifyFrame = Math.max(0, verifyFrame - 1);
-                    slider.value = verifyFrame;
-                    document.getElementById("sliderLabel").textContent = `Frame ${verifyFrame} / ${slider.max}`;
-                    loadFrame(verifyFrame);
-                }
-                break;
-            case "ArrowRight":
-                if (currentView === "verify") {
-                    verifyFrame = Math.min(parseInt(slider.max), verifyFrame + 1);
-                    slider.value = verifyFrame;
-                    document.getElementById("sliderLabel").textContent = `Frame ${verifyFrame} / ${slider.max}`;
-                    loadFrame(verifyFrame);
-                }
-                break;
+        if (e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return;
+        const max = currentAcq ? (currentAcq.frame_count||900)-1 : 0;
+        switch(e.key) {
+            case " ": e.preventDefault(); togglePlay(); break;
+            case "Tab": e.preventDefault(); selectedLmIdx=(selectedLmIdx+1)%catalog.length; renderPalette(); break;
+            case "p": case "P": if (!e.ctrlKey) propagateLandmarks(); break;
+            case "s": if (e.ctrlKey) { e.preventDefault(); saveAnnotations(); } break;
+            case "Delete": case "Backspace": deleteSelected(); break;
+            case "ArrowLeft": stopPlay(); goToFrame(currentFrame - (e.shiftKey?10:1)); break;
+            case "ArrowRight": stopPlay(); goToFrame(currentFrame + (e.shiftKey?10:1)); break;
+            case "Home": stopPlay(); goToFrame(0); break;
+            case "End": stopPlay(); goToFrame(max); break;
         }
     });
 
