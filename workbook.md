@@ -2,6 +2,30 @@
 
 ---
 
+## v0.1.101 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus) vers la version 0.
+
+**Commit**: `b8ae68f` | **Cible**: 10.0.0.59
+
+### Problème
+Mise à jour du composant bone-annotator (annotation d'os nus) vers la version 0.1.101 pour corriger le déploiement et améliorer la documentation du workflow.
+
+### Approche
+Bump de la version dans le manifeste, ajout d'un chapitre détaillé dans le workbook décrivant le processus d'annotation avec CVAT et le training GPU via ml-compute, puis redéploiement sur la cible 10.0.0.59.
+
+### Modifications
+- manifest.json : incrémentation de la version de 0.1.100 à 0.1.101 (modification d'une ligne).
+- workbook.md : ajout de 24 lignes de documentation couvrant le flux d'annotation, la pré‑annotation YOLO, les paramètres d'entraînement GPU et les bonnes pratiques.
+
+### Résultats
+Déploiement effectué avec succès : état de santé OK, version détectée OK sur la cible 10.0.0.59. Aucun régression apparente.
+
+### Prochaines étapes
+1. Exécuter un jeu de tests fonctionnels sur le pipeline d'annotation CVAT + YOLO. 2. Mesurer les temps d'entraînement GPU avec ml-compute et ajuster les hyper‑paramètres si nécessaire. 3. Collecter les retours des annotateurs pour affiner la documentation du workbook. 4. Planifier la version 0.1.102 incluant la prise en charge de nouveaux formats d'image.
+
+*Généré par groq · 2026-11-28T11:53:21 · deploy*
+
+---
+
 ## v0.1.100 — 2026-11-28 — Améliorer le processus d'annotation d'images d'os nus (séries fluoroscopie 360°)
 
 **Commit**: `2437441` | **Cible**: 10.0.0.59
