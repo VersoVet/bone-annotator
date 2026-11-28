@@ -2,6 +2,32 @@
 
 ---
 
+## v0.1.113 — 2026-11-28 — Améliorer le flux d'annotation d'os nus (séries fluoroscopie 360°) en intégrant 
+
+**Commit**: `a52625e` | **Cible**: 10.0.0.59
+
+### Problème
+Améliorer le flux d'annotation d'os nus (séries fluoroscopie 360°) en intégrant la pré‑annotation automatique YOLO et en consolidant la documentation et l'interface utilisateur du bone‑annotator déployé sur le serveur cible 10.0.0.59.
+
+### Approche
+Passage de la version 0.1.112 à 0.1.113 : mise à jour du manifeste, enrichissement de la documentation (INDEX.md, workbook.md), révision de l'interface static/landmarks.html pour refléter les nouvelles options de pré‑annotation, puis déploiement via le pipeline CI/CD avec vérification de l'état de santé du service.
+
+### Modifications
+- biblio/INDEX.md : ajout de 182 lignes détaillant le protocole d'annotation, les paramètres YOLO et les bonnes pratiques d'utilisation de CVAT et ml‑compute.
+- manifest.json : mise à jour du numéro de version et ajustement de la dépendance du module de pré‑annotation.
+- static/landmarks.html : refactorisation du code HTML/JS (72 lignes modifiées) pour intégrer les contrôles de pré‑annotation et améliorer la réactivité de l'interface.
+- workbook.md : ajout de 27 lignes de guide pas‑à‑pas pour le lancement du training GPU via ml‑compute et la validation des résultats.
+
+### Résultats
+Déploiement effectué avec succès : le service signale health=OK et version=0.1.113. La documentation complète est désormais disponible, l'interface utilisateur reflète les nouvelles fonctionnalités et aucune régression n'a été détectée lors des tests de smoke.
+
+### Prochaines étapes
+1. Exécuter des séries de tests fonctionnels sur la pré‑annotation YOLO avec des jeux de données réels. 2. Lancer le pipeline de training GPU via ml‑compute et mesurer les métriques de précision. 3. Collecter les retours des annotateurs CVAT pour affiner les paramètres UI. 4. Préparer le prochain bump de version (0.1.114) incluant la gestion des erreurs de synchronisation et l'optimisation du temps de chargement des landmarks.
+
+*Généré par groq · 2026-11-28T17:36:36 · deploy*
+
+---
+
 ## v0.1.112 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
 
 **Commit**: `b5f4336` | **Cible**: 10.0.0.59

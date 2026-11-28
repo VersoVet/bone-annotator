@@ -39,6 +39,14 @@
         .transport-bar { background: #282c34; padding: 6px 16px; border-top: 1px solid #333; display: flex; align-items: center; gap: 10px; position: relative; }
         .transport-bar input[type=range] { flex: 1; accent-color: #e67e22; }
         .transport-label { font-size: 12px; color: #aaa; min-width: 110px; text-align: center; }
+        .kv-btn {
+            padding: 3px 10px; border: 1px solid #444; border-radius: 4px; cursor: pointer;
+            font-size: 11px; background: #2c313a; color: #aaa; transition: all .15s;
+        }
+        .kv-btn:hover { background: #363b44; }
+        .kv-btn.current { border-color: #e67e22; color: #e67e22; }
+        .kv-btn.done { border-color: #28a745; color: #28a745; }
+        .kv-btn.partial { border-color: #ffc107; color: #ffc107; }
         .btn-play { width: 32px; height: 32px; border: none; border-radius: 50%; background: #e67e22; color: #fff; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
         .btn-play:hover { background: #d35400; }
         .palette { background: #282c34; padding: 8px 16px; border-top: 1px solid #333; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -101,6 +109,13 @@
         <div class="canvas-wrapper" id="canvasWrapper">
             <canvas id="frameCanvas" width="800" height="800"></canvas>
             <div class="canvas-info" id="canvasInfo">Frame 0 / 0</div>
+        </div>
+        <!-- Key views navigation -->
+        <div class="transport-bar" id="keyViewBar" style="gap:4px;border-bottom:1px solid #333;">
+            <span style="font-size:11px;color:#666;margin-right:4px;">Vues:</span>
+            <div id="keyViewBtns" style="display:flex;gap:4px;"></div>
+            <button class="btn btn-primary" id="btnNextView" style="margin-left:8px;padding:4px 10px;font-size:11px;">Vue suivante &rarr;</button>
+            <span id="viewProgress" style="font-size:11px;color:#888;margin-left:8px;"></span>
         </div>
         <!-- Transport: play + slider + frame label -->
         <div class="transport-bar">
@@ -324,10 +339,85 @@
         currentFrame = 0; slider.value = 0;
         selectedLmIdx = 0;
         renderPalette();
+        renderKeyViewBar();
         loadFormulas(boneType, region);
-        goToFrame(0);
+        // Jump to first unannotated key view
+        const firstView = getNextUnannotatedView();
+        goToFrame(firstView != null ? getKeyViewFrame(firstView) : 0);
         startPrefetch(acqId, totalFrames);
     }
+
+    // === KEY VIEWS NAVIGATION ===
+    function getKeyViews() {
+        // Returns ordered list of {deg, frame_index}
+        if (!calibration || !calibration.views) return [];
+        return Object.entries(calibration.views)
+            .map(([deg, v]) => ({deg, frame_index: v.frame_index}))
+            .sort((a, b) => parseInt(a.deg) - parseInt(b.deg));
+    }
+    function getKeyViewFrame(deg) {
+        if (!calibration || !calibration.views || !calibration.views[deg]) return 0;
+        return calibration.views[deg].frame_index;
+    }
+    function getViewAnnotationCount(deg) {
+        if (!annotations) return 0;
+        // Find key_view matching this degree's frame
+        const frameIdx = getKeyViewFrame(deg);
+        for (const [k, kv] of Object.entries(annotations.key_views || {})) {
+            if (kv.frame_index === frameIdx) return Object.keys(kv.landmarks || {}).length;
+        }
+        return 0;
+    }
+    function getNextUnannotatedView() {
+        const views = getKeyViews();
+        const totalLm = catalog.length || 1;
+        for (const v of views) {
+            if (getViewAnnotationCount(v.deg) < totalLm) return v.deg;
+        }
+        return null; // all done
+    }
+    function goToNextView() {
+        const views = getKeyViews();
+        if (!views.length) return;
+        const totalLm = catalog.length || 1;
+        // Find current view index
+        const curDeg = currentKeyView();
+        const curIdx = curDeg ? views.findIndex(v => v.deg === curDeg) : -1;
+        // Search for next unannotated starting after current
+        for (let i = 1; i <= views.length; i++) {
+            const v = views[(curIdx + i) % views.length];
+            if (getViewAnnotationCount(v.deg) < totalLm) {
+                goToFrame(v.frame_index);
+                toast(`Vue ${v.deg}deg`);
+                renderKeyViewBar();
+                return;
+            }
+        }
+        // All views annotated → ready to propagate
+        toast("Toutes les vues annotees ! Pret pour propagation");
+    }
+    function renderKeyViewBar() {
+        const container = document.getElementById("keyViewBtns");
+        const views = getKeyViews();
+        const totalLm = catalog.length || 1;
+        let doneCount = 0;
+        container.innerHTML = "";
+        for (const v of views) {
+            const count = getViewAnnotationCount(v.deg);
+            const isCurrent = currentFrame === v.frame_index;
+            let cls = "kv-btn";
+            if (isCurrent) cls += " current";
+            if (count >= totalLm) { cls += " done"; doneCount++; }
+            else if (count > 0) cls += " partial";
+            const btn = document.createElement("span");
+            btn.className = cls;
+            btn.textContent = `${v.deg}deg (${count}/${totalLm})`;
+            btn.onclick = () => { goToFrame(v.frame_index); renderKeyViewBar(); };
+            container.appendChild(btn);
+        }
+        document.getElementById("viewProgress").textContent = `${doneCount}/${views.length} vues completes`;
+    }
+    document.getElementById("btnNextView").onclick = goToNextView;
 
     // === TRANSPORT ===
     function goToFrame(idx) {
@@ -340,7 +430,8 @@
         document.getElementById("sliderLabel").textContent = `${currentFrame} / ${max}${kvLabel}`;
         document.getElementById("canvasInfo").textContent = `Frame ${currentFrame} / ${max}${kvLabel}`;
         loadFrame(currentFrame);
-        renderPalette(); // update placed status for this frame
+        renderPalette();
+        renderKeyViewBar();
     }
     function startPlay() {
         if (!currentAcq) return;
@@ -471,7 +562,18 @@
         const lms = getLandmarksForFrame();
         for (let i = 0; i < catalog.length; i++) {
             const idx = (selectedLmIdx+1+i) % catalog.length;
-            if (lms[catalog[idx].id] == null) { selectedLmIdx = idx; renderPalette(); return; }
+            if (lms[catalog[idx].id] == null) { selectedLmIdx = idx; renderPalette(); renderKeyViewBar(); return; }
+        }
+        // All landmarks placed on this frame → auto-jump to next view
+        renderPalette(); renderKeyViewBar();
+        const nextDeg = getNextUnannotatedView();
+        if (nextDeg != null) {
+            setTimeout(() => {
+                toast(`Vue ${currentKeyView() || "?"} complete ! → ${nextDeg}deg`);
+                goToFrame(getKeyViewFrame(nextDeg));
+            }, 300);
+        } else {
+            toast("Toutes les vues annotees ! Pret pour propagation");
         }
     }
 
