@@ -272,7 +272,15 @@
     // === ACQUISITIONS ===
     async function loadAcquisitions() {
         try {
-            acquisitions = await api("http://10.0.0.59:9471/api/bonestore/acquisitions");
+            const raw = await api("http://10.0.0.59:9471/api/bonestore/acquisitions");
+            // Normalize: BoneStore returns {acquisitions: [...]} with category_parsed
+            const list = raw.acquisitions || raw;
+            acquisitions = list.map(a => ({
+                ...a,
+                bone_type: (a.bone_type || a.category_parsed?.bone || a.parsed?.bone || "").toLowerCase(),
+                region: (a.region || a.category_parsed?.region || "").toUpperCase(),
+                laterality: a.laterality || a.category_parsed?.laterality || a.parsed?.laterality || "",
+            }));
         } catch (e) {
             console.error("Failed to load acquisitions:", e);
             acquisitions = [];
