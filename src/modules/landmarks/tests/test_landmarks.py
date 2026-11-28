@@ -61,13 +61,35 @@ class TestCatalog:
             assert "description" in lm
             assert "typical_visibility" in lm
 
+    def test_femur_proximal_has_6_landmarks(self) -> None:
+        """Femur PROXIMAL should have 6 landmarks."""
+        cat = get_catalog("femur", "PROXIMAL")
+        assert len(cat) == 6
+
+    def test_femur_distal_has_6_landmarks(self) -> None:
+        """Femur DISTAL should have 6 landmarks."""
+        cat = get_catalog("femur", "DISTAL")
+        assert len(cat) == 6
+
+    def test_fibula_proximal_has_4_landmarks(self) -> None:
+        """Fibula PROXIMAL should have 4 landmarks."""
+        cat = get_catalog("fibula", "PROXIMAL")
+        assert len(cat) == 4
+
+    def test_humerus_entire_has_8_landmarks(self) -> None:
+        """Humerus ENTIRE should have 8 landmarks."""
+        cat = get_catalog("humerus", "ENTIRE")
+        assert len(cat) == 8
+
     def test_supported_bones(self) -> None:
         """Should list all supported bone types."""
         bones = get_supported_bones()
-        assert len(bones) >= 2
+        assert len(bones) >= 4
         bone_names = [b["bone_type"] for b in bones]
         assert "scapula" in bone_names
         assert "humerus" in bone_names
+        assert "femur" in bone_names
+        assert "fibula" in bone_names
 
 
 # ===== ELLIPSE FIT TESTS =====

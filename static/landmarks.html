@@ -238,6 +238,7 @@
 
     // === STATE ===
     let acquisitions = [];
+    let supportedCombos = new Set(); // "bone_type/REGION" combos with catalogs
     let currentAcq = null;         // {id, bone_type, region, frame_count, ...}
     let catalog = [];              // landmark defs for current bone
     let annotations = null;        // full annotation data
@@ -271,15 +272,26 @@
 
     // === ACQUISITIONS ===
     async function loadAcquisitions() {
+        // Load supported bone/region combos from catalog
         try {
-            const raw = await api("http://10.0.0.59:9471/api/bonestore/acquisitions");
-            // Normalize: BoneStore returns {acquisitions: [...]} with category_parsed
+            const supported = await api(BASE + "/catalog/supported");
+            supportedCombos.clear();
+            for (const bone of supported) {
+                for (const region of bone.regions) {
+                    supportedCombos.add(bone.bone_type + "/" + region);
+                }
+            }
+        } catch (e) {
+            console.warn("Failed to load supported bones:", e);
+        }
+
+        try {
+            const raw = await api("/api/bonestore/acquisitions");
             const list = raw.acquisitions || raw;
             acquisitions = list.map(a => ({
                 ...a,
-                bone_type: (a.bone_type || a.category_parsed?.bone || a.parsed?.bone || "").toLowerCase(),
-                region: (a.region || a.category_parsed?.region || "").toUpperCase(),
-                laterality: a.laterality || a.category_parsed?.laterality || a.parsed?.laterality || "",
+                bone_type: (a.bone_type || "").toLowerCase(),
+                region: (a.region || "").toUpperCase(),
             }));
         } catch (e) {
             console.error("Failed to load acquisitions:", e);
@@ -316,8 +328,7 @@
 
         // Only show acquisitions that have a landmark catalog
         filtered = filtered.filter(a => {
-            const r = a.region.toUpperCase();
-            return ["scapula", "humerus"].includes(a.bone_type) && r === "PROXIMAL";
+            return supportedCombos.has(a.bone_type + "/" + a.region);
         });
 
         list.innerHTML = filtered.map(a => {
