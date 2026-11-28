@@ -158,6 +158,8 @@
     const HANDLE_SIZE = 8;
     // Contour vertex editing
     let draggingVertex = null; // {lmId, vertexIdx}
+    let selectedVertex = null; // {lmId, vertexIdx} — selected for delete
+    let vertexDragMoved = false;
     // Type overrides: user can toggle point↔zone per landmark
     const typeOverrides = {}; // lmId → "point" | "zone"
 
@@ -533,13 +535,18 @@
             ctx.fillStyle = "#00ff88"; ctx.globalAlpha = alpha * 0.1;
             ctx.fill();
             ctx.globalAlpha = alpha;
-            // Vertex control points (only when selected)
+            // Vertex control points (only when zone is selected)
             if (selected) {
                 for (let i = 0; i < contour.length; i++) {
                     const [vx, vy] = contour[i];
-                    ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI*2);
-                    ctx.fillStyle = "#fff"; ctx.fill();
-                    ctx.strokeStyle = "#00ff88"; ctx.lineWidth = 1.5; ctx.stroke();
+                    const isSelVtx = selectedVertex && selectedVertex.vertexIdx === i;
+                    const r = isSelVtx ? 6 : 4;
+                    ctx.beginPath(); ctx.arc(vx, vy, r, 0, Math.PI*2);
+                    ctx.fillStyle = isSelVtx ? "#ff4444" : "#fff";
+                    ctx.fill();
+                    ctx.strokeStyle = isSelVtx ? "#fff" : "#00ff88";
+                    ctx.lineWidth = isSelVtx ? 2 : 1.5;
+                    ctx.stroke();
                 }
             }
         }
@@ -650,12 +657,17 @@
         if (!currentAcq || !catalog.length) return;
         const {x, y} = canvasCoords(e);
 
-        // Check contour vertex drag first (highest priority)
+        // Check contour vertex first (highest priority)
         const vtx = findContourVertex(x, y);
         if (vtx) {
+            selectedVertex = vtx;
             draggingVertex = vtx;
+            vertexDragMoved = false;
+            draw(); // highlight selected vertex
             return;
         }
+        // Click elsewhere → deselect vertex
+        if (selectedVertex) { selectedVertex = null; draw(); }
 
         // Check resize handles on selected zone
         const corner = findZoneCorner(x, y);
@@ -686,6 +698,7 @@
         const {x, y} = canvasCoords(e);
         // Dragging contour vertex
         if (draggingVertex) {
+            vertexDragMoved = true;
             const kv = ensureKeyView();
             const pt = annotations.key_views[kv].landmarks[draggingVertex.lmId];
             if (pt && pt.contour && pt.contour[draggingVertex.vertexIdx]) {
@@ -744,28 +757,16 @@
         }
     });
 
-    // Right-click on contour vertex → delete it
-    canvas.addEventListener("contextmenu", e => {
-        if (!currentAcq) return;
-        const {x, y} = canvasCoords(e);
-        const vtx = findContourVertex(x, y);
-        if (vtx) {
-            e.preventDefault();
-            const kv = ensureKeyView();
-            const pt = annotations.key_views[kv].landmarks[vtx.lmId];
-            if (pt && pt.contour && pt.contour.length > 3) {
-                pt.contour.splice(vtx.vertexIdx, 1);
-                draw();
-                toast("Vertex supprime (" + pt.contour.length + " restants)");
-            }
-        }
-    });
-
     canvas.addEventListener("mouseup", e => {
         const {x, y} = canvasCoords(e);
-        // Finish vertex drag
+        // Finish vertex drag/select
         if (draggingVertex) {
+            if (!vertexDragMoved) {
+                // Just a click → keep selectedVertex for Suppr
+                selectedVertex = draggingVertex;
+            }
             draggingVertex = null;
+            vertexDragMoved = false;
             draw();
             return;
         }
@@ -882,14 +883,31 @@
         const max = currentAcq ? (currentAcq.frame_count||900)-1 : 0;
         switch(e.key) {
             case "Escape":
-                if (drawingZone) { drawingZone = null; draw(); toast("Cadre annule"); }
-                if (dragging) { dragging = null; dragMoved = false; draw(); }
+                if (selectedVertex) { selectedVertex = null; draw(); }
+                else if (drawingZone) { drawingZone = null; draw(); toast("Cadre annule"); }
+                else if (dragging) { dragging = null; dragMoved = false; draw(); }
                 break;
             case " ": e.preventDefault(); togglePlay(); break;
-            case "Tab": e.preventDefault(); selectedLmIdx=(selectedLmIdx+1)%catalog.length; renderPalette(); break;
+            case "Tab": e.preventDefault(); selectedLmIdx=(selectedLmIdx+1)%catalog.length; selectedVertex=null; renderPalette(); break;
             case "p": case "P": if (!e.ctrlKey) propagateLandmarks(); break;
             case "s": if (e.ctrlKey) { e.preventDefault(); saveAnnotations(); } break;
-            case "Delete": case "Backspace": deleteSelected(); break;
+            case "Delete": case "Backspace":
+                if (selectedVertex) {
+                    // Delete the selected vertex from contour
+                    const kv = ensureKeyView();
+                    const pt = (annotations.key_views[kv].landmarks||{})[selectedVertex.lmId];
+                    if (pt && pt.contour && pt.contour.length > 3) {
+                        pt.contour.splice(selectedVertex.vertexIdx, 1);
+                        toast("Vertex supprime (" + pt.contour.length + " restants)");
+                        selectedVertex = null;
+                        draw();
+                    } else {
+                        toast("Minimum 3 points", false);
+                    }
+                } else {
+                    deleteSelected();
+                }
+                break;
             case "ArrowLeft": stopPlay(); goToFrame(currentFrame - (e.shiftKey?10:1)); break;
             case "ArrowRight": stopPlay(); goToFrame(currentFrame + (e.shiftKey?10:1)); break;
             case "Home": stopPlay(); goToFrame(0); break;

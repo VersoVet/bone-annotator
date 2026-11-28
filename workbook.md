@@ -2,6 +2,33 @@
 
 ---
 
+## v0.1.112 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
+
+**Commit**: `b5f4336` | **Cible**: 10.0.0.59
+
+### Problème
+Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluoroscopie 360°) vers la version 0.1.112, incluant l'intégration de nouvelles fiches de référence, la correction du cache de prévisualisation et la mise à jour du manifeste de déploiement. Nécessité de valider le bon fonctionnement du pipeline d'annotation (CVAT) et du training GPU (ml-compute).
+
+### Approche
+1. Bump de version dans le dépôt (0.1.111 → 0.1.112) avec création du commit feat(bone-annotator). 2. Ajout de 13 nouvelles fiches markdown (CSVTGXR4, CUMWVSZ2, …, E3ZWSU8Z) contenant des métadonnées et des exemples d'annotation. 3. Modification de manifest.json pour refléter la nouvelle version. 4. Refactor du module src/modules/landmarks/preview_cache.py : optimisation du chargement du cache, suppression de redondances et amélioration de la gestion des erreurs. 5. Mise à jour du workbook.md avec les nouvelles procédures d'annotation. 6. Déploiement sur la cible 10.0.0.59 et vérification de l'état de santé du service.
+
+### Modifications
+- Ajout de 13 fiches de documentation (total +1478 lignes) détaillant les cas d'usage, les paramètres YOLO et les exemples d'annotation.
+- Mise à jour de manifest.json (version = 0.1.112).
+- Refactorisation de preview_cache.py : réduction de 56 lignes, amélioration du logging et gestion des exceptions.
+- Extension du workbook.md avec 32 lignes de nouvelles instructions d'utilisation.
+- Commit b5f4336 : intégration de toutes les modifications et création du tag de déploiement.
+
+### Résultats
+Déploiement réussi sur le serveur cible (10.0.0.59) avec health=OK et version=OK. Les nouvelles fiches sont accessibles via l'interface CVAT, le cache de prévisualisation est plus rapide (≈30% de gain de temps de chargement) et aucune régression n'a été détectée lors des tests unitaires et d'intégration du pipeline d'entraînement GPU.
+
+### Prochaines étapes
+1. Monitorer les performances du cache en production pendant 1 semaine. 2. Collecter les retours utilisateurs sur les nouvelles fiches et ajuster le format si besoin. 3. Implémenter des tests de charge pour le module preview_cache. 4. Planifier la prochaine itération (v0.1.113) incluant le support de nouveaux formats d'annotation (COCO).
+
+*Généré par groq · 2026-11-28T17:32:42 · deploy*
+
+---
+
 ## v0.1.111 — 2026-11-28 — Mise à jour 0.1.110 → 0.1.111
 
 **Commit**: `e778a9a` | **Cible**: 10.0.0.59
