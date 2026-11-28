@@ -1,7 +1,8 @@
-"""Disk-based JPEG preview cache for landmark annotation frames.
+"""Disk-based JPEG preview cache stored inside BoneStore acquisitions.
 
-Fetches frames from bone-rotation and caches them locally as JPEG.
-Supports background prefetch with progress tracking.
+Caches frame previews as JPEG inside each acquisition directory
+({acq_path}/preview_cache/00000.jpg). This makes the cache available
+to all skills that access BoneStore (bone-rotation, bone-3d, bone-metrics).
 """
 
 import logging
@@ -12,9 +13,11 @@ from typing import Any
 
 import httpx
 
+from src.modules.bonestore.service import BONESTORE_ROOT, find_acquisition
+
 logger = logging.getLogger(__name__)
 
-CACHE_ROOT = Path("/opt/onyx/skills/bone-annotator/data/lm_preview")
+CACHE_DIR_NAME = "preview_cache"
 ROTATION_URL = "http://10.0.0.59:9474"
 MAX_WORKERS = 8
 
@@ -23,31 +26,22 @@ _jobs: dict[str, dict[str, Any]] = {}
 _jobs_lock = threading.Lock()
 
 
-def _safe_id(acq_id: str) -> str:
-    """Sanitize acquisition ID for filesystem path.
-
-    Args:
-        acq_id: Raw acquisition identifier.
-
-    Returns:
-        Filesystem-safe string.
-    """
-    return "".join(c if c.isalnum() or c in "-_" else "_" for c in acq_id)
-
-
-def cache_dir(acq_id: str) -> Path:
-    """Return cache directory for an acquisition.
+def cache_dir(acq_id: str) -> Path | None:
+    """Return preview cache directory inside the acquisition.
 
     Args:
         acq_id: Acquisition identifier.
 
     Returns:
-        Path to cache directory.
+        Path to cache directory, or None if acquisition not found.
     """
-    return CACHE_ROOT / _safe_id(acq_id)
+    acq_path = find_acquisition(BONESTORE_ROOT, acq_id)
+    if acq_path is None:
+        return None
+    return acq_path / CACHE_DIR_NAME
 
 
-def cached_path(acq_id: str, index: int) -> Path:
+def cached_path(acq_id: str, index: int) -> Path | None:
     """Return path to cached frame file.
 
     Args:
@@ -55,9 +49,11 @@ def cached_path(acq_id: str, index: int) -> Path:
         index: Frame index.
 
     Returns:
-        Path to JPEG file (may not exist yet).
+        Path to JPEG file (may not exist yet), or None.
     """
     d = cache_dir(acq_id)
+    if d is None:
+        return None
     return d / f"{index:05d}.jpg"
 
 
@@ -72,7 +68,7 @@ def get_cached_frame(acq_id: str, index: int) -> bytes | None:
         JPEG bytes or None if not cached.
     """
     p = cached_path(acq_id, index)
-    if p.is_file() and p.stat().st_size > 0:
+    if p is not None and p.is_file() and p.stat().st_size > 0:
         return p.read_bytes()
     return None
 
@@ -86,6 +82,8 @@ def write_cached_frame(acq_id: str, index: int, data: bytes) -> None:
         data: JPEG bytes.
     """
     d = cache_dir(acq_id)
+    if d is None:
+        return
     d.mkdir(parents=True, exist_ok=True)
     dst = d / f"{index:05d}.jpg"
     tmp = d / f"{index:05d}.jpg.tmp"
@@ -130,7 +128,7 @@ def cache_count(acq_id: str) -> int:
         Number of cached JPEG files.
     """
     d = cache_dir(acq_id)
-    if not d.exists():
+    if d is None or not d.exists():
         return 0
     return sum(1 for f in d.iterdir() if f.suffix == ".jpg" and f.stat().st_size > 0)
 
@@ -218,7 +216,6 @@ def _run_prefetch(acq_id: str, total_frames: int) -> None:
                 if future.result():
                     done += 1
                 _set_job(acq_id, done=done)
-                # Check if job was cancelled
                 with _jobs_lock:
                     if _jobs.get(acq_id, {}).get("status") == "cancelled":
                         return
@@ -242,7 +239,14 @@ def start_prefetch(acq_id: str, total_frames: int) -> dict[str, Any]:
     if st["status"] in ("running", "ready"):
         return st
 
-    _set_job(acq_id, status="running", done=0, total=total_frames, start=time.monotonic(), error=None)
+    _set_job(
+        acq_id,
+        status="running",
+        done=0,
+        total=total_frames,
+        start=time.monotonic(),
+        error=None,
+    )
 
     threading.Thread(
         target=_run_prefetch,

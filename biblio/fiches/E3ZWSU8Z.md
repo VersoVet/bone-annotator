@@ -1,0 +1,110 @@
+# Hybrid SFNet Model for Bone Fracture Detection and Classification Using ML/DL.
+
+
+
+## Resume
+
+
+Hybrid SFNet Model for Bone Fracture Detection and Classification Using ML/DL.
+
+An expert performs bone fracture diagnosis using an X-ray image manually, which is a time-consuming process. The development of machine learning (ML), as well as deep learning (DL), has set a new path in medical image diagnosis. In this study, we proposed a novel multi-scale feature fusion of a convolution neural network (CNN) and an improved canny edge algorithm that segregate fracture and healthy bone image. The hybrid scale fracture network (SFNet) is a novel two-scale sequential DL model. This model is highly efficient for bone fracture diagnosis and takes less computation time compared to other state-of-the-art deep CNN models. The innovation behind this research is that it works with an improved canny edge algorithm to obtain edges in the images that localize the fracture region. After that, grey images and their corresponding canny edge images are fed to the proposed hybrid SFNet for training and evaluation. Furthermore, the performance is also compared with the state-of-the-art
+
+An Interpretable Hybrid SFNet Deep Learning Framework for Multi-Site Bone Fracture Detection in Medical Imaging.
+
+<b>Background/Objectives</b>: Accurate bone fracture detection is essential for orthopedic diagnosis and trauma management. Manual interpretation of X-ray or CT images can be time-consuming and may lead to inter-observer variability, particularly in subtle or multi-site fracture cases. This study proposes an interpretable Hybrid Selective Feature Network (Hybrid SFNet) to improve multi-site bone fracture detection performance and boundary localization. <b>Methods</b>: The proposed Hybrid SFNet extends the original SFNet architecture by incorporating multi-scale convolutional feature extraction and a semantic flow mechanism to enhance structural representation and fracture boundary delineation. Preprocessing techniques, including Canny edge detection, normalization, and data augmentation, were applied to improve feature quality. Model interpretability was addressed using Gradient-weighted Class Activation Mapping (Grad-CAM) to visualize regions contributing to predictions. The model was
+
+Advanced Bone Fracture Detection Using Hybrid Deep Learning Algorithms and Machine Learning Models for Enhanced Medical Imaging Diagnosis
+
+Exploratory study on fracture identification in hand radiographs using deep and machine learning methods
+
+Modified abstractBone fractures of the hand are frequently missed in radiographic examinations due to their complex anatomy and subtle fracture patterns. This study proposes a hybrid deep learning–machine learning (DL–ML) framework for automated hand fracture detection using X-ray images. Pre-trained convolutional neural networks—ResNet-18, SqueezeNet, and AlexNet—were employed as feature extractors, while six machine learning classifiers, including Support Vector Machines, K-Nearest Neighbour, and Discriminant Analysis, were used for classification. Bayesian optimisation was applied to tune hyperparameters and enhance performance. The best results were achieved using ResNet-18 features combined with a KNN classifier, yielding an accuracy of 99.86%, precision of 0.997, recall of 0.997, and an F1-score of 0.997. In comparison, end-to-end deep learning models performed significantly worse, with AlexNet achieving a maximum accuracy of 78.06%. The results demonstrate that hybrid DL–ML appr
+
+Bone Fracture Classification Using Skeletal Radiographs and Deep Learning
+
+Deep Learning Based Classification of Bone Fracture: A Vision Transformer-CNN Approach
+
+Diagnosis of Bone Fracture Based on Deep Learning Networks
+
+Bone Fracture Classification in X-Ray Using Deep Learning and Machine Learning Models
+
+Bone Fracture Detection Using Residual Neural Network
+
+A Review on Techniques and Approaches of Deep Learning in Bone Fracture Detection
+
+A Comprehensive Hybrid Deep Learning Approach for Bone Fracture Detection in X-Ray Images Using Optimized CNNs and Transfer Learning
+
+Bone Fracture Detection Based on Deep Learning Techniques
+
+Bone Fracture Detection Using Deep Supervised Learning from Radiological Images: A Paradigm Shift
+
+Bone diseases are common and can result in various musculoskeletal conditions (MC). An estimated 1.71 billion patients suffer from musculoskeletal problems worldwide. Apart from musculoskeletal fractures, femoral neck injuries, knee osteoarthritis, and fractures are very common bone diseases, and the rate is expected to double in the next 30 years. Therefore, proper and timely diagnosis and treatment of a fractured patient are crucial. Contrastingly, missed fractures are a common prognosis failure in accidents and emergencies. This causes complications and delays in patients’ treatment and care. These days, artificial intelligence (AI) and, more specifically, deep learning (DL) are receiving significant attention to assist radiologists in bone fracture detection. DL can be widely used in medical image analysis. Some studies in traumatology and orthopaedics have shown the use and potential of DL in diagnosing fractures and diseases from radiographs. In this systematic review, we provide
+
+Bone Fracture Detection using Region-Based Convolutional Neural Network
+
+PDF - Bone-Net: a parallel deep convolutional neural net...
+
+Many people suffer from bone fractures, which can result from minor accidents, forceful blows, or even diseases like osteoporosis or bone cancer. In the medical realm, accurately identifying bone fractures from X-ray images is paramount for effective diagnosis and treatment. To address this, a comparative study is conducted utilizing three distinct models: a traditional convolutional neural network (CNN), MobileNet-V2, and a newly developed parallel deep convolutional neural network (PDCNN). The primary aim is to evaluate and contrast these models in terms of precision, sensitivity, and specificity for diagnosing bone fractures. X-ray images of fractured and non-fractured bones are sourced from Kaggle and subjected to various image processing techniques to rectify anomalies. Techniques such as cropping, resizing, contrast enhancement, filtering, and augmentation are applied, culminating in canny edge detection. These processed images are then used to train and test models. The results showcased the superior performance of the newly developed PDCNN model, achieving an impressive accuracy of 92.89%, surpassing both the traditional CNN and pretrained MobileNet-V2 models. A series of ablation studies are conducted to fine-tune the hyperparameters of the PDCNN model, further validating its efficacy. Throughout the investigation, PDCNN consistently outperformed MobileNet-V2 and traditional CNN, underscoring its potential as an advanced tool for streamlining bone fracture identification.
+
+Microwave bone fracture diagnosis using deep neural network.
+
+This paper studies the feasibility of a deep neural network (DNN) approach for bone fracture diagnosis based on the non-invasive propagation of radio frequency waves. In contrast to previous "semi-automated" techniques, where X-ray images were used as the network input, in this work, we use S-parameters profiles for DNN training to avoid labeling and data collection problems. Our designed network can simultaneously classify different complex fracture types (normal, transverse, oblique, and comminuted) and estimate the length of the cracks. The proposed system can be used as a portable device in ambulances, retirement houses, and low-income settings for fast preliminary diagnosis in emergency locations when expert radiologists are not available. Using accurate modeling of the human body as well as changing tissue diameters to emulate various anatomical regions, we have created our datasets. Our numerical results show that our design DNN is successfully trained without overfitting. Final
+
+
+## Methodologie
+
+
+Cet article introduit le Hybrid SFNet, une adaptation du réseau Semantic Flow Network (SFNet), initialement conçu pour l'estimation de flux optique, à la tâche de détection de fractures osseuses multi-site en imagerie médicale. Contrairement aux approches existantes généralement spécifiques à un os (fémur, tibia, etc.), ce modèle vise à généraliser la détection à des régions anatomiques hétérogènes (poignet, fémur, côte, etc.) au sein d'un cadre unifié unique. La méthodologie proposée combine des couches convolutives, des mécanismes de flux sémantique pour la localisation des caractéristiques et l'identification des contours, une entrée à double canal enrichie par détection de contours de Canny, ainsi qu'une optimisation sensible au déséquilibre des classes via une perte pondérée. Le modèle, comportant environ 110 785 paramètres entraînables, produit des sorties probabilistes et des cartes de chaleur de localisation, et intègre le Grad-CAM pour renforcer l'interprétabilité clinique. L'évaluation expérimentale comprend des analyses comparatives avec d'autres modèles de l'état de l'art afin d'optimiser à la fois la précision de classification et l'efficacité computationnelle.
+
+
+## Synthese
+
+
+Cet article introduit le Hybrid SFNet, une adaptation du réseau Semantic Flow Network (SFNet), initialement conçu pour l'estimation de flux optique, à la tâche de détection de fractures osseuses multi-site en imagerie médicale. Contrairement aux approches existantes généralement spécifiques à un os (fémur, tibia, etc.), ce modèle vise à généraliser la détection à des régions anatomiques hétérogènes (poignet, fémur, côte, etc.) au sein d'un cadre unifié unique. La méthodologie proposée combine des couches convolutives, des mécanismes de flux sémantique pour la localisation des caractéristiques et l'identification des contours, une entrée à double canal enrichie par détection de contours de Canny, ainsi qu'une optimisation sensible au déséquilibre des classes via une perte pondérée. Le modèle, comportant environ 110 785 paramètres entraînables, produit des sorties probabilistes et des cartes de chaleur de localisation, et intègre le Grad-CAM pour renforcer l'interprétabilité clinique. L'évaluation expérimentale comprend des analyses comparatives avec d'autres modèles de l'état de l'art afin d'optimiser à la fois la précision de classification et l'efficacité computationnelle.
+
+Cet article introduit le Hybrid SFNet, une adaptation du réseau Semantic Flow Network (SFNet), initialement conçu pour l'estimation de flux optique, à la tâche de détection de fractures osseuses multi-site en imagerie médicale. Contrairement aux approches existantes généralement spécifiques à un os (fémur, tibia, etc.), ce modèle vise à généraliser la détection à des régions anatomiques hétérogènes (poignet, fémur, côte, etc.) au sein d'un cadre unifié unique. La méthodologie proposée combine des couches convolutives, des mécanismes de flux sémantique pour la localisation des caractéristiques et l'identification des contours, une entrée à double canal enrichie par détection de contours de Canny, ainsi qu'une optimisation sensible au déséquilibre des classes via une perte pondérée. Le modèle, comportant environ 110 785 paramètres entraînables, produit des sorties probabilistes et des cartes de chaleur de localisation, et intègre le Grad-CAM pour renforcer l'interprétabilité clinique. L'évaluation expérimentale comprend des analyses comparatives avec d'autres modèles de l'état de l'art afin d'optimiser à la fois la précision de classification et l'efficacité computationnelle. L'évaluation du modèle Hybrid SFNet sur le jeu de données de fractures osseuses multi-site a montré une exactitude globale de 90 %, avec une précision de 94 % et un rappel de 77 % pour les cas fracturés, ainsi qu'un coefficient Kappa de Cohen de 0,78. La matrice de confusion a révélé une classification correcte de 1142 des 1171 cas non fracturés (Classe 0) et de 481 des 626 cas fracturés (Classe 1), avec des scores F1 respectifs de 93 % et 85 %, et des moyennes macro de 92 % (précision), 87 % (rappel) et 90 % (F1-score). La courbe de validation s'est stabilisée autour de 90 % après la quatrième époque, avec de légères oscillations entre les époques 5 et 8, traduisant une tendance modérée au surapprentissage contrôlée par un arrêt précoce (early stopping) et un écart limité de 5 à 6 % entre les exactitudes d'entraînement et de validation. Malgré ces performances globalement solides, le rappel de 77 % pour les fractures indique qu'environ 23 % des cas fracturés ont été classés à tort comme non fracturés, ce qui soulève une préoccupation clinique en radiologie traumatologique où les faux négatifs peuvent retarder le diagnostic et la prise en charge appropriée. Cette étude propose Hybrid SFNet, un modèle de deep learning intégrant extraction de caractéristiques multi-échelle, mécanismes de flux sémantique, prétraitement par renforcement des contours et visualisation Grad-CAM, pour la détection de fractures osseuses multi-site à partir de jeux de données radiographiques publics. Sur l'ensemble de test indépendant, le modèle atteint une exactitude globale de 90%, avec une précision de 94% et un rappel de 77% pour les cas fracturés sous perte d'entropie croisée binaire standard. L'application d'une optimisation pondérée par classe améliore le rappel des fractures à 85% (réduction d'environ 35% des faux négatifs) tout en maintenant une exactitude comparable (89%), avec un Cohen's Kappa de 0,79 et un MCC de 0,76 traduisant un accord substantiel et des performances équilibrées entre classes. Les visualisations Grad-CAM fournissent des indices de localisation correspondant aux régions fracturées, appuyant l'interprétabilité des décisions du modèle, bien que l'étude ne comporte pas de validation externe multicentrique, d'évaluation au niveau patient ni de comparaison structurée avec la performance de radiologues.
+
+Face aux limites du diagnostic manuel des fractures osseuses par radiographie ou scanner, tributaire de l'expertise de l'orthopédiste et peu accessible dans les zones reculées, les auteurs proposent un modèle hybride nommé SFNet combinant fusion multimodale de caractéristiques et un algorithme de détection de contours de Canny. Cette approche a été comparée à quatre modèles CNN de référence (AlexNet, VGG16, ResNeXt et MobileNetV2) entraînés sur des images radiographiques en niveaux de gris et leurs équivalents transformés par filtre de Canny. Les auteurs soulignent que les méthodes antérieures, notamment celles reposant sur l'extraction manuelle de caractéristiques ou sur l'apprentissage par transfert, atteignent des performances sous-optimales, en particulier pour la détection de l'os fracturé par rapport à l'os sain. Le modèle SFNet combiné au prétraitement par filtre de Canny se distingue par un temps de calcul réduit et une précision de classification supérieure aux modèles CNN de l'état de l'art testés. Cette section présente une comparaison des performances de quatre architectures de réseaux de neurones convolutifs établies (AlexNet, VGG16, ResNeXt et MobileNetV2) avec celles du modèle hybride proposé, SFNet, dans une tâche de détection et de classification de fractures osseuses. L'évaluation repose sur des mesures de performance standard associées à des matrices de confusion spécifiques à chaque modèle, permettant d'apprécier leur capacité respective à discriminer les classes de fractures. L'approche comparative vise à situer le modèle hybride SFNet, qui combine une fusion de caractéristiques multi-échelle par CNN et un algorithme de détection de contours de Canny amélioré, par rapport aux architectures de référence existantes. Les auteurs ne rapportent pas dans cet extrait les valeurs chiffrées précises des indicateurs de performance obtenus par chaque modèle. L'analyse comparative des performances, appuyée par la Table 4 et les matrices de confusion (Figure 9), révèle que le modèle hybride SFNet proposé surpasse les architectures pré-entraînées classiques (AlexNet, VGG16, ResNeXt, MobileNetV2) pour la classification des os sains et fracturés. Alors que MobileNetV2 affiche les performances les plus faibles (précision de 49% pour les os sains et 45% pour les os fracturés, rappel de seulement 20%), AlexNet, VGG16 et ResNeXt atteignent un rappel de 100% mais au prix d'un temps de calcul élevé. Le SFNet hybride atteint une précision de 100% pour les os fracturés, un F1-score de 99% et une exactitude globale de 99%, tout en nécessitant un temps de calcul réduit grâce à un nombre de paramètres inférieur. En conclusion, l'intégration de l'image de contours de Canny à l'image en niveaux de gris améliore significativement l'extraction de caractéristiques et la sensibilité du modèle, dont les pertes d'entraînement et de validation avoisinent zéro. Les perspectives futures incluent la localisation de la taille de la région fracturée et la réduction du coût de calcul par des techniques d'optimisation, ainsi que l'exploration de théories neutrosophiques et d'ensembles intuitifs pour gérer l'incertitude propre à l'imagerie médicale.
+
+
+## Insight
+
+
+efficacy: Le modèle hybride SFNet, combinant fusion multi-échelle de caractéristiques par CNN et algorithme de contours de Canny amélioré, est comparé directement à quatre architectures CNN de référence pour la détection et la classification de fractures osseuses.
+
+methodology: Le Hybrid SFNet adapte l'architecture Semantic Flow Network, initialement développée pour l'estimation de flux optique, à la classification médicale multi-site des fractures via une fusion de caractéristiques multi-échelle et un raffinement des contours guidé par le flux sémantique.
+
+methodology: Le système proposé combine Faster R-CNN pour la détection des os et CrackNet pour la classification des fractures, offrant une approche structurée et modulaire.
+
+
+## Discussion
+
+
+Cette étude propose Hybrid SFNet, un modèle de deep learning intégrant extraction de caractéristiques multi-échelle, mécanismes de flux sémantique, prétraitement par renforcement des contours et visualisation Grad-CAM, pour la détection de fractures osseuses multi-site à partir de jeux de données radiographiques publics. Sur l'ensemble de test indépendant, le modèle atteint une exactitude globale de 90%, avec une précision de 94% et un rappel de 77% pour les cas fracturés sous perte d'entropie croisée binaire standard. L'application d'une optimisation pondérée par classe améliore le rappel des fractures à 85% (réduction d'environ 35% des faux négatifs) tout en maintenant une exactitude comparable (89%), avec un Cohen's Kappa de 0,79 et un MCC de 0,76 traduisant un accord substantiel et des performances équilibrées entre classes. Les visualisations Grad-CAM fournissent des indices de localisation correspondant aux régions fracturées, appuyant l'interprétabilité des décisions du modèle, bien que l'étude ne comporte pas de validation externe multicentrique, d'évaluation au niveau patient ni de comparaison structurée avec la performance de radiologues.
+
+
+## Quote
+
+
+This research proposes a hybrid adaptation of the Semantic Flow Network (SFNet) that was initially developed for optical flow esti-mation and adapts the network for the medical classification of fractures by performing multi-scale feature fusion and semantic flow-guided boundary refinement.
+
+The Hybrid SFNet model achieved 90% overall accuracy, 94% precision and 77% recall for fractured cases.
+
+deep learning model CXR-FrNET for simultaneous detection and localization of rib and clavicle fractures on trauma patients' chest radiographs
+
+
+## Raw_Related_Work
+
+
+Melissa et al. [14] did a study with the purpose of examining if SSM-based shape characteristics are linked with fracture presence in patients with a clinically suspected scaphoid fracture. The SSM was created using MATLAB code and a randomly generated template mesh, with some meshes rigidly registered and some non-rigidly registered. The first form mode accounted for 72.1% of the overall shape variance, while the second and third modes explained 6.3% and 4.2%, respectively. Yadav et al. [15] proposed a methodology to detect bone fractures using hybrid SFNet. The model is also used for the sorting of bone images with the SoftMax activation function. Yadav et al. [15] used a dataset of 34000 images and implemented the model. Considering precision as the metric to evaluate the performance of the model, the least was observed as 45% with MobileNetV2 and the highest was 100 Yangling et al. [16] developed a system that splits all human bones into 20 different types based on human anatomy. F
+
+
+## Resultats
+
+
+Cette section présente une comparaison des performances de quatre architectures de réseaux de neurones convolutifs établies (AlexNet, VGG16, ResNeXt et MobileNetV2) avec celles du modèle hybride proposé, SFNet, dans une tâche de détection et de classification de fractures osseuses. L'évaluation repose sur des mesures de performance standard associées à des matrices de confusion spécifiques à chaque modèle, permettant d'apprécier leur capacité respective à discriminer les classes de fractures. L'approche comparative vise à situer le modèle hybride SFNet, qui combine une fusion de caractéristiques multi-échelle par CNN et un algorithme de détection de contours de Canny amélioré, par rapport aux architectures de référence existantes. Les auteurs ne rapportent pas dans cet extrait les valeurs chiffrées précises des indicateurs de performance obtenus par chaque modèle.
+
+
+## Raw_Model_Implementation
+
+
+Following the preprocessing phase, this study endeavors to construct a bone fracture recognition system by employing CNN based models. In pursuit of high accuracy, we explore a variety of models including the traditional CNN model, a CNN-based transfer learning model, MobileNet-V2, and our novel PDCNN model. CNN, MobileNet, and the newly proposed PDCNN exhibit remarkable efficacy in identifying bone fractures from X-ray images. The succinct description of each model is given below:
