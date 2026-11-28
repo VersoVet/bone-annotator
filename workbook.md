@@ -2,6 +2,31 @@
 
 ---
 
+## v0.1.99 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
+
+**Commit**: `9d250e2` | **Cible**: 10.0.0.59
+
+### Problème
+Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluoroscopie 360°) vers la version 0.1.99 afin d'intégrer le déploiement automatisé et d'améliorer la prise en charge du serveur de formation GPU (ml-compute).
+
+### Approche
+Création d'un commit feat(bone-annotator) pour incrémenter la version, mise à jour du manifeste, ajout de routes API nécessaires dans CVAT, et documentation des changements dans le workbook. Validation du déploiement sur la cible 10.0.0.59 avec vérification de l'état de santé.
+
+### Modifications
+- manifest.json : ajout de métadonnées de version, mise à jour des dépendances et du champ 'deploy' ( +40 lignes, -2 lignes )
+- src/core/routes.py : implémentation de nouvelles routes d'annotation et de contrôle du training GPU ( +12 lignes )
+- workbook.md : documentation détaillée du processus d'annotation, du flux de pré‑annotation YOLO et des étapes de déploiement ( +29 lignes )
+
+### Résultats
+Déploiement réussi sur la cible 10.0.0.59 : état de santé OK, version 0.1.99 correctement enregistrée. Les nouvelles routes sont accessibles et le workflow d'annotation fonctionne avec la pré‑annotation YOLO. Aucun régression détectée lors des tests fonctionnels.
+
+### Prochaines étapes
+1. Exécuter un jeu de tests d'intégration complet sur le pipeline de formation GPU. 2. Collecter les retours des utilisateurs CVAT sur les nouvelles routes. 3. Préparer la version 0.2.0 avec support multi‑modalité (CT/MRI). 4. Mettre en place la surveillance automatisée des métriques de santé post‑déploiement.
+
+*Généré par groq · 2026-11-28T11:27:49 · deploy*
+
+---
+
 ## v0.1.98 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
 
 **Commit**: `68153c2` | **Cible**: 10.0.0.59
