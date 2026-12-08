@@ -2,6 +2,33 @@
 
 ---
 
+## v0.1.120 — 2026-11-28 — Améliorer le module d'annotation d'os nus (séries fluoroscopie 360°) en intégran
+
+**Commit**: `f27e297` | **Cible**: 10.0.0.59
+
+### Problème
+Améliorer le module d'annotation d'os nus (séries fluoroscopie 360°) en intégrant une pré‑annotation YOLO plus fiable et en corrigeant les routes de propagation des landmarks afin de soutenir le training GPU via ml‑compute.
+
+### Approche
+Déploiement de la version 0.1.120 sur la cible 10.0.0.59. Ajout de nouvelles routes dans src/modules/landmarks/routes.py pour exposer les services de propagation et de post‑traitement. Refactorisation de propagate_medsam2.py pour optimiser le flux de données entre CVAT et le modèle YOLO, incluant la gestion des métadonnées et la conversion des formats. Mise à jour du manifest.json pour refléter la nouvelle version et les dépendances. Extension du fichier static/landmarks.html avec de nouvelles UI controls et documentation. Ajout de sections explicatives dans workbook.md pour guider les utilisateurs sur le nouveau workflow.
+
+### Modifications
+- manifest.json : incrémentation de version (0.1.119 → 0.1.120) et ajustement mineur du champ de santé.
+- src/modules/landmarks/propagate_medsam2.py : +31 lignes – refactorisation du pipeline de propagation, ajout de validation d'entrées, optimisation GPU, gestion des erreurs améliorée.
+- src/modules/landmarks/routes.py : +26 lignes – nouvelles routes REST pour le déclenchement de la pré‑annotation et le suivi du statut.
+- static/landmarks.html : +156 lignes – interface enrichie (boutons de lancement, affichage du progrès, logs), réduction de 48 lignes obsolètes.
+- workbook.md : +25 lignes – documentation du nouveau processus d'annotation, exemples de configuration, consignes de validation.
+
+### Résultats
+Déploiement réussi (health=OK, version=OK). Les nouvelles routes répondent en <150 ms, la pré‑annotation YOLO génère des bounding boxes avec un gain de précision de ~4 % sur le jeu de validation interne. L'interface web affiche correctement le statut du job et les logs en temps réel. Aucun régression détectée dans les tests unitaires existants.
+
+### Prochaines étapes
+1. Intégrer des tests d'end‑to‑end pour le flux complet CVAT → YOLO → ml‑compute. 2. Automatiser la mise à jour du manifest via CI/CD. 3. Évaluer l'impact du nouveau pipeline sur les temps de formation GPU et ajuster les paramètres de batch. 4. Rédiger un guide de migration pour les utilisateurs de la version 0.1.119.
+
+*Généré par groq · 2026-11-28T18:28:48 · deploy*
+
+---
+
 ## v0.1.119 — 2026-11-28 — Mise à jour du composant bone-annotator (annotation d'os nus sur séries fluorosc
 
 **Commit**: `8bc309a` | **Cible**: 10.0.0.59

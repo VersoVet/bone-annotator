@@ -423,7 +423,7 @@ Validation Forge: VALID (0E/4W)
 
 ---
 
-**Dernière mise à jour**: 2026-11-28
+**Dernière mise à jour**: 2026-12-08
 **Phase**: Landmarks 2D annotation + ellipse propagation
 **Version**: v0.1.97+
 **Status**: Landmarks module operationnel; propagation elliptique; frontend annotation

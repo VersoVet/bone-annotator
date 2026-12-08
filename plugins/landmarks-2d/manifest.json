@@ -1,0 +1,15 @@
+{
+  "id": "landmarks-2d",
+  "name": "Landmarks 2D",
+  "ownerSkill": "bone-annotator",
+  "pluginVersion": "0.1.0",
+  "contractVersion": "0.1",
+  "capabilities": ["overlay", "panel", "timeline", "keyboard", "jobs"],
+  "supportedAcquisitionTypes": [],
+  "requiredServices": [
+    { "id": "bone-annotator", "healthEndpoint": "/health" },
+    { "id": "bone-rotation", "healthEndpoint": "/health" }
+  ],
+  "icon": "target",
+  "description": "Annotation de landmarks 2D anatomiques (points et zones) avec propagation MedSAM2 et detection de contour OpenCV."
+}

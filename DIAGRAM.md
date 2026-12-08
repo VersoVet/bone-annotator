@@ -210,7 +210,7 @@ graph LR
 
 ---
 
-**Dernière mise à jour**: 2026-11-28
+**Dernière mise à jour**: 2026-12-08
 **Phase**: Landmarks 2D + ellipse propagation
 **Version**: v0.1.97+
 

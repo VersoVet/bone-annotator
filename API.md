@@ -1589,7 +1589,7 @@ Landmarks pour une frame specifique (key view ou propagee).
 
 ---
 
-**Dernière mise à jour**: 2026-11-28
+**Dernière mise à jour**: 2026-12-08
 **Phase**: Landmarks 2D annotation + ellipse propagation
 **Version**: v0.1.97+
 **Endpoints**: 78+ (Health/Status 4, Ingestion 4, BoneStore 3, Annotation 6, Prediction 3, Dataset/Training 7, Embeddings 4, Dashboard 7, Labels 10, Analysis 5, CVAT 8, Imaging 9, SAM 5, MedSAM2 4, Landmarks 8)

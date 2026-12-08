@@ -7,8 +7,10 @@ Gère l'accès à BoneStore (NFS), PostgreSQL annotations, CVAT, et ml-compute.
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path as _Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 try:
     from onyx_sdk import OnyxClient
@@ -180,6 +182,12 @@ app = FastAPI(
     version=__version__,
     lifespan=lifespan,
 )
+
+# Mount plugin static files for Bone View integration
+_plugins_dir = _Path(__file__).parent.parent / "plugins"
+if _plugins_dir.exists():
+    app.mount("/plugins", StaticFiles(directory=str(_plugins_dir)), name="plugins")
+    logger.info("✓ Plugin files mounted at /plugins")
 
 # Include core routes (health, status, config)
 app.include_router(core_router)
