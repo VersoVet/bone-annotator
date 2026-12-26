@@ -1,214 +1,143 @@
-# Bone Annotator - Landmarks Frontend Functional Parity Matrix
+# PLUGIN_FUNCTIONAL_PARITY — bone-annotator plugin pour bone-view
 
-Mapping of the existing `landmarks.html` single-page app (1305 LOC) to Bone View (BV) plugin components.
-
----
-
-## Status Legend
-
-| Status | Meaning |
-|--------|---------|
-| **DIRECT_MAP** | Maps directly to an existing BV component with no or minimal configuration |
-| **PANEL_CUSTOM** | Requires a custom panel registered in BV's PanelManager |
-| **OVERLAY_CUSTOM** | Requires a custom render function for BV's OverlayEngine |
-| **ENDPOINT_REUSE** | Existing backend endpoint, call via ServiceClient |
-| **EXTENSION_NEEDED** | Requires a new BV core capability (file a request) |
-| **NOT_NEEDED** | Handled natively by BV core, no plugin code required |
+**Date**: 2026-12-09
+**Plugin version**: 0.1.0
+**Contract version**: 0.1
+**Statut**: Phase 1 complete
 
 ---
 
-## Parity Matrix
+## 1. Matrice de parite fonctionnelle
 
-| # | Feature | Sub-feature | Current Implementation | BV Component(s) | Status | Notes |
-|---|---------|-------------|----------------------|------------------|--------|-------|
-| **1** | **Acquisition Browser** | | Sidebar with dynamic index | AcquisitionProvider | **NOT_NEEDED** | BV core handles catalog, thumbnails, filters |
-| 1a | | BoneStore scan (cached) | `GET /api/landmarks/acquisitions` | AcquisitionProvider.catalog | **NOT_NEEDED** | Provider fetches and caches catalog |
-| 1b | | Bone type / region filters | Custom `<select>` dropdowns | AcquisitionProvider.filters | **NOT_NEEDED** | Built-in filter UI |
-| 1c | | Coverage badges (complete/partial/none) | DOM badge per acquisition | AcquisitionProvider | **PANEL_CUSTOM** | Custom badge renderer needed to show annotation coverage per acquisition |
-| 1d | | Background scan indicator | Animated CSS spinner | AcquisitionProvider | **NOT_NEEDED** | Provider shows loading state natively |
-| **2** | **Frame Navigation** | | Slider + keyboard | SequencePlayer | **NOT_NEEDED** | Core playback component |
-| 2a | | Frame slider (0..N) | `<input type="range">` | SequencePlayer.slider | **NOT_NEEDED** | Built-in scrubber |
-| 2b | | Play/pause (Space, 15 fps) | `setInterval` loop | SequencePlayer.play() | **DIRECT_MAP** | Configure `fps: 15` |
-| 2c | | Arrow keys (+/-1, Shift +/-10) | `keydown` handler | SequencePlayer + KeyboardManager | **DIRECT_MAP** | Default bindings, Shift modifier configurable |
-| 2d | | Home/End keys | `keydown` handler | SequencePlayer | **DIRECT_MAP** | Built-in first/last frame |
-| 2e | | Frame buffer (Map cache, pre-warm 20) | JS `Map` + prefetch loop | FrameCache | **DIRECT_MAP** | Configure `prefetchAhead: 20` |
-| **3** | **Key View Navigation** | | Calibrated angle buttons | SequencePlayer + PanelManager | **PANEL_CUSTOM** | |
-| 3a | | Key view buttons (0/90/180/270) | 4 buttons calling `goToFrame()` | SequencePlayer.setKeyViews() | **DIRECT_MAP** | Pass frame indices from bone-rotation calibration |
-| 3b | | Per-view status (done/partial/empty) | Color-coded badges | PanelManager | **PANEL_CUSTOM** | Custom status panel counting placed landmarks per view |
-| 3c | | "Vue suivante" auto-advance | Button + logic to find next incomplete | PanelManager | **PANEL_CUSTOM** | Custom logic to scan views for missing landmarks |
-| 3d | | Auto-jump on view completion | Event after last landmark placed | SequencePlayer + custom event | **PANEL_CUSTOM** | Listen for landmark-complete event, trigger setKeyView(next) |
-| **4** | **Landmark Catalog** | | Dynamic from API per bone/region | PanelManager | **PANEL_CUSTOM** | |
-| 4a | | Catalog fetch per bone_type/region | `GET /api/landmarks/catalog/{type}/{region}` | ServiceClient | **ENDPOINT_REUSE** | Existing endpoint |
-| 4b | | Two types: point and zone | Conditional render logic | PanelManager | **PANEL_CUSTOM** | Custom catalog panel with type icons |
-| 4c | | Generic fallback for unknown types | Default landmark list | ServiceClient | **ENDPOINT_REUSE** | Backend handles fallback |
-| 4d | | Toggle point/zone via right-click | `contextmenu` handler | InteractionManager | **EXTENSION_NEEDED** | BV needs right-click context menu support on overlay items |
-| **5** | **Point Landmarks** | | Click-to-place circles | OverlayEngine + InteractionManager | **OVERLAY_CUSTOM** | |
-| 5a | | Click to place | `canvas.onclick` | InteractionManager.onClick | **DIRECT_MAP** | Register click handler on canvas |
-| 5b | | Drag to move (6px threshold) | `mousedown/move/up` with distance check | InteractionManager.onDrag | **DIRECT_MAP** | Configure `dragThreshold: 6` |
-| 5c | | Color-coded circles with labels | `ctx.arc()` + `ctx.fillText()` | OverlayEngine.addRenderFunc() | **OVERLAY_CUSTOM** | Custom render: circle + label per landmark |
-| 5d | | Auto-advance to next unplaced | JS logic after placement | Custom event handler | **PANEL_CUSTOM** | On place event, update catalog selection to next empty |
-| 5e | | Delete with Suppr | `keydown` Suppr handler | KeyboardManager | **DIRECT_MAP** | Bind Delete key to remove selected landmark |
-| **6** | **Zone Landmarks (Rectangles)** | | Drag-to-draw + handles | OverlayEngine + InteractionManager | **OVERLAY_CUSTOM** | |
-| 6a | | Draw rectangle (mousedown-drag-mouseup) | Canvas mouse events | InteractionManager | **DIRECT_MAP** | Register drag-draw mode |
-| 6b | | Resize via corner handles | 4 handle hit-test + drag | InteractionManager | **OVERLAY_CUSTOM** | Custom hit-test for 4 corner handles |
-| 6c | | Move by dragging center | Center hit-test + offset drag | InteractionManager | **OVERLAY_CUSTOM** | Custom hit-test for rect interior |
-| 6d | | Auto contour detection (OpenCV) | Calls detect-contour endpoint | ServiceClient | **ENDPOINT_REUSE** | POST /api/landmarks/preview/{acq}/detect-contour |
-| **7** | **Contour Polygon Editing** | | Vertex manipulation | OverlayEngine + InteractionManager | **OVERLAY_CUSTOM** | Most complex feature, needs dedicated interaction logic |
-| 7a | | Vertices as editable points | Render small circles on polygon | OverlayEngine.addRenderFunc() | **OVERLAY_CUSTOM** | Custom polygon vertex renderer |
-| 7b | | Select vertex (click, highlight red) | Hit-test on vertex positions | InteractionManager | **OVERLAY_CUSTOM** | Custom hit-test within vertex radius |
-| 7c | | Drag vertex to reshape | Vertex drag + polygon update | InteractionManager | **OVERLAY_CUSTOM** | Update polygon array on drag |
-| 7d | | Delete vertex (Suppr, min 3) | Keyboard + array splice | KeyboardManager | **DIRECT_MAP** | Bind to existing Delete handler with min-vertex guard |
-| 7e | | Add vertex (double-click on edge) | Point-to-segment distance calc | InteractionManager | **EXTENSION_NEEDED** | BV needs double-click event support; edge insertion requires segment distance math |
-| 7f | | Point-to-segment distance | Geometric calculation | Custom util | **OVERLAY_CUSTOM** | Pure math, bundle with overlay code |
-| **8** | **Contour Detection (OpenCV)** | | Backend CLAHE + Otsu | ServiceClient | **ENDPOINT_REUSE** | |
-| 8a | | POST detect-contour | CLAHE + Gaussian + Otsu pipeline | ServiceClient | **ENDPOINT_REUSE** | POST /api/landmarks/preview/{acq}/detect-contour |
-| 8b | | Returns polygon + area + centroid | JSON response parsing | ServiceClient | **ENDPOINT_REUSE** | Parse into overlay polygon data |
-| **9** | **MedSAM2 Zone Propagation** | | Frame-by-frame propagation | JobManager + OverlayEngine + TimelineEngine | Mixed | Most complex workflow |
-| 9a | | Propagate contour across frames | Background job submission | JobManager | **DIRECT_MAP** | POST /api/landmarks/preview/{acq}/propagate-zone |
-| 9b | | Progress tracking | Polling job status | JobManager.onProgress | **DIRECT_MAP** | Built-in progress bar |
-| 9c | | Sequential frame display with contour | Frame advance + overlay update | SequencePlayer + OverlayEngine | **OVERLAY_CUSTOM** | Sync frame display with propagated contour data |
-| 9d | | Drift monitoring (area stability) | Area comparison vs seed frame | TimelineEngine | **DIRECT_MAP** | Feed area ratios into timeline track |
-| 9e | | Occlusion detection (area < 25%) | Threshold check on area ratio | Custom logic | **PANEL_CUSTOM** | Alert panel when area drops below threshold |
-| 9f | | Auto-pause on high drift (> 50%) | Pause propagation job | JobManager + custom handler | **PANEL_CUSTOM** | Listen for drift event, call JobManager.pause() |
-| 9g | | Interactive correction + resume | Edit contour then resume job | InteractionManager + JobManager | **EXTENSION_NEEDED** | BV JobManager needs pause/resume/inject-correction protocol |
-| **10** | **Frame Preview Cache** | | Server-side JPEG cache | FrameCache + ServiceClient | **DIRECT_MAP** | |
-| 10a | | JPEG cache in preview_cache/ | BoneStore directory | Server-side | **ENDPOINT_REUSE** | GET /api/landmarks/preview/{acq}/frame/{idx} |
-| 10b | | Background prefetch (8 workers) | POST prefetch endpoint | ServiceClient | **ENDPOINT_REUSE** | POST /api/landmarks/preview/{acq}/prefetch |
-| 10c | | Progress bar during prefetch | Polling prefetch status | JobManager or FrameCache | **DIRECT_MAP** | GET /api/landmarks/preview/{acq}/prefetch (status) |
-| **11** | **Formula Status Panel** | | Cross-reference with bone-metrics | PanelManager + ServiceClient | **PANEL_CUSTOM** | |
-| 11a | | Green/red indicators per formula | DOM list with status icons | PanelManager | **PANEL_CUSTOM** | Custom panel rendering formula checklist |
-| 11b | | Fetch formula requirements | GET /api/landmarks/formula-status/{type}/{region} | ServiceClient | **ENDPOINT_REUSE** | Existing endpoint |
-| **12** | **Save/Load Annotations** | | JSON in BoneStore | ServiceClient | **ENDPOINT_REUSE** | |
-| 12a | | Save annotations | POST /api/landmarks/{acq} | ServiceClient | **ENDPOINT_REUSE** | Existing endpoint |
-| 12b | | Load annotations | GET /api/landmarks/{acq} | ServiceClient | **ENDPOINT_REUSE** | Existing endpoint |
-| 12c | | Save button in UI | Toolbar button | PanelManager | **PANEL_CUSTOM** | Toolbar with save/load actions + Ctrl+S binding |
-| **13** | **Ellipse Propagation** | | scipy ellipse fit, 4 views to all | JobManager + ServiceClient | **ENDPOINT_REUSE** | |
-| 13a | | Trigger propagation | POST /api/landmarks/{acq}/propagate | ServiceClient | **ENDPOINT_REUSE** | Existing endpoint |
-| 13b | | Progress tracking | Job polling | JobManager | **DIRECT_MAP** | Built-in progress |
-| **14** | **Keyboard Shortcuts** | | Global keydown handlers | KeyboardManager | **DIRECT_MAP** | |
-| 14a | | Space: play/pause (or stop propagation) | Conditional on state | KeyboardManager | **DIRECT_MAP** | Register with mode-aware callback |
-| 14b | | Tab: next landmark | Cycle landmark selection | KeyboardManager | **DIRECT_MAP** | Bind Tab to catalog.selectNext() |
-| 14c | | Suppr: delete selected | Context-dependent delete | KeyboardManager | **DIRECT_MAP** | Already handled (5e, 7d) |
-| 14d | | Ctrl+S: save | Trigger save action | KeyboardManager | **DIRECT_MAP** | Bind to ServiceClient.save() |
-| 14e | | P: propagate | Trigger propagation | KeyboardManager | **DIRECT_MAP** | Bind to propagation action |
-| 14f | | Escape: cancel / deselect | Reset active tool state | KeyboardManager | **DIRECT_MAP** | Bind to tool.cancel() |
-| 14g | | Arrows: frame navigation | Frame step | KeyboardManager + SequencePlayer | **DIRECT_MAP** | Already handled (2c) |
+| Fonctionnalite | standalone (landmarks.html) | plugin bone-view | Parite | Notes |
+|---|---|---|---|---|
+| **Affichage frame** | Canvas direct, frame buffer 20 ahead | Via `ctx.cache` / `ctx.viewer` du socle | Equivalent | Le socle gere le cache et le rendu d'image |
+| **Overlay landmarks points** | drawPoint() sur canvas | Overlay layer `landmarks` | Complet | Rendu identique : cercles colores, labels, selection ring |
+| **Overlay landmarks zones** | drawZone() bbox + contour + handles | Overlay layer `landmarks` | Complet | Bbox, contour vert, vertex handles, resize corners |
+| **Overlay propagation** | drawContourOnCanvas() / drawOccludedOverlay() | Overlay layer `propagation` | Complet | HUD drift/conf, couleur adaptive, centroid |
+| **Overlay zone preview** | drawingZone en cours de dessin | Overlay layer `zone-draw` | Complet | Rectangle dashed pendant le drag |
+| **Palette landmarks** | Chips HTML dans .palette | Panel `landmark-palette` (left) | Complet | Chips, couleurs, selection, [R] zone, right-click toggle |
+| **Key view navigation** | Boutons deg avec badges done/partial | Dans panel palette + `ctx.player.setKeyViews()` | Complet | Boutons de navigation + statut par vue |
+| **Click placement (point)** | canvas click -> annotations.key_views | `ctx.viewer.on('click')` -> _annotations.key_views | Complet | Auto-advance au landmark suivant |
+| **Drag landmark** | mousedown/move/up sur canvas | `ctx.viewer.on('drag-*')` | Complet | Threshold 6px, re-detect contour apres move |
+| **Zone drawing** | mousedown -> drag rectangle | drag-start -> zone preview overlay | Complet | Min 10x10px, auto contour detect |
+| **Zone resize** | Corner handles tl/tr/bl/br | Corner handles via drag events | Complet | Re-detect contour apres resize |
+| **Contour vertex edit** | Double-click add, drag move, Suppr delete | drag-start vertex, Delete key | Complet | Vertex selection, min 3 points |
+| **Contour detection** | POST detect-contour | Via `ctx.api.external()` | Complet | Meme endpoint bone-annotator |
+| **Save** | Ctrl+S -> POST /{acq_id} | KeyS -> POST /{acq_id} via external API | Complet | |
+| **Propagation ellipse** | P -> POST /{acq_id}/propagate | KeyP -> POST via external API | Complet | Reload annotations apres |
+| **MedSAM2 propagation** | POST propagate-zone + poll display | KeyZ -> jobs API + poll display | Complet | Drift monitoring, auto-pause, resume |
+| **MedSAM2 resume** | Resume button -> POST resume | Panel button -> _resumePropagation() | Complet | Reprise depuis frame corrigee |
+| **Formula status** | Panel droit, GET formula-status | Panel `tools-formulas` (right) | Complet | Satisfied/missing avec detail |
+| **Cache prefetch** | startPrefetch() + poll progress bar | Delegue au socle `ctx.cache` | Adapte | Le socle gere son propre cache serveur |
+| **Frame slider** | input[range] + transport bar | `ctx.player` du socle | Equivalent | Navigation par player API |
+| **Play/pause** | Space -> startPlay/stopPlay 15fps | Delegue au socle player | Equivalent | FPS et controles geres par bone-view |
+| **Acquisition list** | Sidebar avec filtres bone/region | Delegue au socle (acquisition selector) | Non applicable | bone-view gere la selection d'acquisition |
+| **Coverage badges** | GET /coverage -> sidebar badges | Timeline track `annotation-coverage` | Adapte | Timeline bar chart au lieu de badges sidebar |
+| **CVAT task panel** | annotations.html (page separee) | Panel `cvat-tasks` (right) | Reduit | Resume des taches, pas de creation/edition complete |
+| **Active learning** | learning.html (page separee) | Non implemente | A faire (Phase 2) | Suggestions depuis boneseg module |
+| **Training monitor** | training.html (page separee) | Non implemente | Hors scope | Fonctionnalite backend-only, pas de sens dans un viewer |
+| **Settings** | settings.html (page separee) | Non implemente | Hors scope | Configuration admin, pas pertinent dans le viewer |
 
 ---
 
-## Summary by Status
+## 2. Adaptations architecturales
 
-| Status | Count | Percentage |
-|--------|-------|------------|
-| **NOT_NEEDED** | 8 | 17% |
-| **DIRECT_MAP** | 18 | 38% |
-| **ENDPOINT_REUSE** | 10 | 21% |
-| **PANEL_CUSTOM** | 11 | 23% |
-| **OVERLAY_CUSTOM** | 9 | 19% |
-| **EXTENSION_NEEDED** | 3 | 6% |
+### 2.1 Systeme de coordonnees
 
-> Note: Some sub-features have multiple statuses (e.g., OVERLAY_CUSTOM + ENDPOINT_REUSE). Percentages are based on 47 total sub-features and may exceed 100% due to overlap.
+| Standalone | Plugin |
+|---|---|
+| `canvasCoords(e)` via `getBoundingClientRect()` | `ctx.viewer.screenToNative()` ou `e.native` |
+| Coordonnees canvas brutes | Coordonnees native (image originale) |
+| `canvas.width/height` fixe | `ctx.viewport.nativeWidth/Height` dynamique |
 
----
+### 2.2 Rendu des overlays
 
-## Implementation Priority
+| Standalone | Plugin |
+|---|---|
+| `ctx.drawImage()` + dessin direct | Overlay layers separees par responsabilite |
+| Un seul canvas, tout melange | 3 layers : `landmarks`, `propagation`, `zone-draw` |
+| z-order implicite (ordre de dessin) | z-index explicite par layer |
+| `draw()` global appele partout | `ctx.overlays.render()` declenche tous les layers |
 
-### Phase 1 - Core Viewing (zero custom code)
+### 2.3 Communication avec bone-annotator
 
-Features that work out-of-the-box with BV core configuration:
+| Standalone | Plugin |
+|---|---|
+| `fetch('/api/landmarks/...')` directe (same-origin) | `ctx.api.external('bone-annotator').get(...)` |
+| URL relative | Passe par le proxy same-origin de bone-view |
+| Pas d'AbortController | AbortController automatique via PluginHost |
 
-- Acquisition browser (1) -- AcquisitionProvider
-- Frame navigation + slider (2) -- SequencePlayer
-- Frame cache + prefetch (10) -- FrameCache + ServiceClient
-- Basic keyboard shortcuts (14) -- KeyboardManager
+### 2.4 Navigation
 
-**Effort**: Plugin config only. No custom rendering.
-
-### Phase 2 - Point Landmarks
-
-Requires first custom overlay and interaction code:
-
-- Landmark catalog panel (4a-4c) -- PANEL_CUSTOM
-- Point placement + drag + delete (5) -- OVERLAY_CUSTOM + DIRECT_MAP
-- Save/load annotations (12) -- ENDPOINT_REUSE + PANEL_CUSTOM
-- Key view navigation (3) -- PANEL_CUSTOM + DIRECT_MAP
-
-**Effort**: ~1 custom overlay render function, ~2 custom panels, ServiceClient wiring.
-
-### Phase 3 - Zone Landmarks + Contour Editing
-
-Most complex interaction layer:
-
-- Rectangle draw + resize + move (6) -- OVERLAY_CUSTOM
-- Contour polygon editing (7) -- OVERLAY_CUSTOM (heaviest)
-- Contour detection call (8) -- ENDPOINT_REUSE
-- Formula status panel (11) -- PANEL_CUSTOM
-
-**Effort**: ~2 overlay render functions, polygon vertex interaction system, 1 panel.
-
-### Phase 4 - Propagation Workflows
-
-Background job management:
-
-- MedSAM2 zone propagation (9) -- JobManager + OVERLAY_CUSTOM + EXTENSION_NEEDED
-- Ellipse propagation (13) -- ENDPOINT_REUSE + JobManager
-- Drift monitoring + auto-pause (9d-9g) -- TimelineEngine + PANEL_CUSTOM
-
-**Effort**: JobManager integration, drift timeline, correction-resume protocol (needs BV extension).
+| Standalone | Plugin |
+|---|---|
+| `slider.value = idx`, `goToFrame()` | `ctx.player.goTo(idx)` |
+| `startPlay()` / `stopPlay()` | `ctx.player.play()` / `ctx.player.pause()` |
+| Key view buttons custom | `ctx.player.setKeyViews()` + boutons dans panel |
 
 ---
 
-## BV Extension Requests
+## 3. Prerequis de deploiement
 
-Three capabilities need to be added to BV core:
+### 3.1 Proxy bone-view (OBLIGATOIRE)
 
-### 1. Right-click Context Menu on Overlay Items (Feature 4d)
+bone-annotator doit etre ajoute dans `config/bone-view.yaml` :
 
-**What**: InteractionManager should emit a `contextmenu` event with the overlay item under cursor, allowing plugins to show a context menu (e.g., toggle point/zone type).
+```yaml
+proxy:
+  allowed_services:
+    bone-annotator:
+      base_url: http://10.0.0.59:9468
+      allowed_prefixes:
+        - /api/landmarks/
+        - /api/annotation/tasks
+        - /health
+```
 
-**Workaround**: Use a toolbar toggle button instead of right-click. Acceptable but less ergonomic.
+### 3.2 Enregistrement dans bone-view viewer.html
 
-### 2. Double-click on Canvas (Feature 7e)
+```html
+<script type="module">
+  import PluginHost from '/static/core/plugin-host.js';
+  import BoneAnnotator from '/static/plugins/bone-annotator/plugin.js';
 
-**What**: InteractionManager should emit a `dblclick` event with canvas coordinates, so plugins can implement "add vertex on edge" for polygon editing.
+  const host = new PluginHost(coreModules);
+  host.register(BoneAnnotator);
+</script>
+```
 
-**Workaround**: Use a dedicated "Add Vertex" mode button. Functional but slower workflow.
+### 3.3 Copie des fichiers plugin
 
-### 3. JobManager Pause/Resume with Correction Injection (Feature 9g)
+Le fichier `static/plugins/bone-annotator/plugin.js` doit etre copie ou symlinke dans le repertoire static de bone-view au deploiement :
 
-**What**: JobManager needs a protocol to pause a running background job, allow the user to edit intermediate results (contour correction), then resume the job from the corrected state.
-
-**Workaround**: Stop the job entirely, manually edit, restart from the corrected frame. Loses progress context.
-
----
-
-## Backend Endpoints Referenced
-
-All existing endpoints that the BV plugin will call via ServiceClient:
-
-| Endpoint | Method | Feature | Notes |
-|----------|--------|---------|-------|
-| `/api/landmarks/acquisitions` | GET | 1 | Acquisition catalog |
-| `/api/landmarks/catalog/{bone_type}/{region}` | GET | 4 | Landmark definitions |
-| `/api/landmarks/{acq}` | GET | 12 | Load saved annotations |
-| `/api/landmarks/{acq}` | POST | 12 | Save annotations |
-| `/api/landmarks/{acq}/propagate` | POST | 13 | Ellipse propagation |
-| `/api/landmarks/preview/{acq}/frame/{idx}` | GET | 10 | Frame image |
-| `/api/landmarks/preview/{acq}/prefetch` | POST/GET | 10 | Prefetch frames |
-| `/api/landmarks/preview/{acq}/detect-contour` | POST | 8 | OpenCV contour detection |
-| `/api/landmarks/preview/{acq}/propagate-zone` | POST | 9 | MedSAM2 propagation |
-| `/api/landmarks/formula-status/{bone_type}/{region}` | GET | 11 | Formula requirements |
-
-No new backend endpoints are required. All interaction is through existing APIs.
+```
+bone-view/static/plugins/bone-annotator/plugin.js
+```
 
 ---
 
-## Risk Assessment
+## 4. Limitations connues (Phase 1)
 
-| Risk | Impact | Mitigation |
-|------|--------|------------|
-| Contour polygon editing complexity | High -- most interaction-heavy feature, 6 sub-features | Isolate in dedicated overlay module; consider reusing an existing polygon editor lib |
-| MedSAM2 correction-resume protocol | Medium -- needs BV core extension | Implement stop-edit-restart as interim; file BV extension request early |
-| Right-click not available in BV | Low -- only affects type toggle UX | Use toolbar button as equivalent |
-| Overlay render performance with many vertices | Medium -- dense contours (15-40 points) on every frame | Use dirty-flag rendering; only redraw on change |
-| Frame cache memory on long sequences | Low -- FrameCache handles eviction | Configure max cache size in BV plugin config |
+| Limitation | Impact | Resolution prevue |
+|---|---|---|
+| Pas de double-click pour ajouter vertex contour | Pas de viewer `dblclick` event dans le contrat 0.1 | Attendre contrat 0.2 ou utiliser panel button |
+| CVAT tasks en lecture seule | Pas de creation/edition de taches | Phase 2 : panel etendu avec actions |
+| Pas d'active learning suggestions | Pas de suggestions BoneSeg | Phase 2 : panel avec decisions et alertes |
+| Propagation MedSAM2 sans prefetch serveur | Le socle gere son cache, pas de prefetch bone-annotator explicite | Verification si cache socle suffit |
+| Pas de toast notifications | Le contrat 0.1 ne fournit pas de systeme de toast | Feedback via panel status text |
+
+---
+
+## 5. Feuille de route
+
+### Phase 2 (planifiee)
+- [ ] Active learning panel : suggestions BoneSeg, decisions accept/reject
+- [ ] CVAT task actions : creation, pre-annotation, sync, validation
+- [ ] Double-click vertex ajout (si contrat 0.2)
+- [ ] Propagation overlay enrichi : occluded frames, resume inline
+
+### Phase 3 (future)
+- [ ] Validation campaign via `ctx.validation` (workflow de validation integre)
+- [ ] Export annotations (download JSON/CSV)
+- [ ] Multi-landmark propagation batch

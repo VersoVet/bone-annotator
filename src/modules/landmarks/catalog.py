@@ -1,13 +1,77 @@
 """Landmark catalog per bone_type and region.
 
-Defines the canonical set of anatomical landmarks with colors,
-descriptions, and typical visibility across the four key views.
+Fetches canonical landmark IDs from Label Generator API and enriches
+them with local annotation metadata (color, geometry type, visibility).
+Falls back to the static catalog when Label Generator is unreachable.
 """
 
+import logging
+import time
 from typing import Any
+
+import httpx
+
+logger = logging.getLogger(__name__)
 
 # Each landmark: id, label, color, description, typical_visibility (degrees)
 LandmarkDef = dict[str, Any]
+
+# ---------------------------------------------------------------------------
+# Label Generator integration
+# ---------------------------------------------------------------------------
+
+LABEL_GENERATOR_URL = "http://10.0.0.59:9466"
+_CACHE_TTL_S = 300  # 5 minutes
+_FETCH_TIMEOUT_S = 5.0
+
+# Cache: bone_type -> (timestamp, landmarks_list)
+_lg_cache: dict[str, tuple[float, list[dict[str, str]]]] = {}
+
+# Default palette for landmarks not in the local enrichment catalog.
+_DEFAULT_COLORS = [
+    "#ef4444",
+    "#f59e0b",
+    "#22c55e",
+    "#3b82f6",
+    "#8b5cf6",
+    "#ec4899",
+    "#14b8a6",
+    "#f97316",
+    "#06b6d4",
+    "#a855f7",
+    "#10b981",
+    "#e11d48",
+]
+
+
+def _fetch_lg_landmarks(bone_type: str) -> list[dict[str, str]] | None:
+    """Fetch accepted landmarks from Label Generator for a bone type.
+
+    Args:
+        bone_type: Bone type (e.g. 'humerus').
+
+    Returns:
+        List of ``{id, label}`` dicts, or None on failure.
+    """
+    now = time.monotonic()
+    cached = _lg_cache.get(bone_type)
+    if cached and (now - cached[0]) < _CACHE_TTL_S:
+        return cached[1]
+
+    url = f"{LABEL_GENERATOR_URL}/labels/api/accepted-labels/{bone_type}"
+    try:
+        resp = httpx.get(url, timeout=_FETCH_TIMEOUT_S)
+        if resp.status_code != 200:
+            logger.warning("Label Generator %s returned %s", url, resp.status_code)
+            return cached[1] if cached else None
+        data = resp.json()
+        landmarks = data.get("landmarks", [])
+        _lg_cache[bone_type] = (now, landmarks)
+        return landmarks
+    except Exception as exc:
+        logger.warning("Label Generator unreachable (%s): %s", url, exc)
+        return cached[1] if cached else None
+
 
 CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
     "scapula": {
@@ -420,20 +484,86 @@ GENERIC_LANDMARKS: list[LandmarkDef] = [
 def get_catalog(bone_type: str, region: str) -> list[LandmarkDef]:
     """Return the landmark catalog for a bone type and region.
 
-    Returns specific catalog if available, otherwise generic landmarks.
+    Merges canonical IDs from Label Generator with local enrichment
+    metadata (color, type, visibility).  Falls back to the static
+    ``CATALOGS`` dict when Label Generator is unreachable.
+
+    Merge rules:
+    - Label Generator landmarks are authoritative for ID and label.
+    - Local enrichment adds color, type, description, typical_visibility.
+    - Local-only landmarks (not in LG) are preserved for backward
+      compatibility with existing annotations, tagged ``source: legacy``.
+    - LG-only landmarks (not in local) get default metadata.
 
     Args:
         bone_type: Bone type (e.g. 'scapula', 'humerus').
         region: Anatomical region (e.g. 'PROXIMAL').
 
     Returns:
-        List of landmark definitions. Generic fallback if no specific catalog.
+        List of landmark definitions. Generic fallback if no specific
+        catalog exists and Label Generator is unreachable.
     """
-    bone_cat = CATALOGS.get(bone_type.lower(), {})
-    specific = bone_cat.get(region.upper(), [])
-    if specific:
-        return specific
-    return GENERIC_LANDMARKS
+    bt = bone_type.lower()
+    rg = region.upper()
+
+    # Local enrichment catalog for this bone/region
+    local_list = CATALOGS.get(bt, {}).get(rg, [])
+    local_by_id: dict[str, LandmarkDef] = {lm["id"]: lm for lm in local_list}
+
+    # Fetch canonical landmarks from Label Generator
+    lg_landmarks = _fetch_lg_landmarks(bt)
+
+    if lg_landmarks is None:
+        # LG unreachable — pure local fallback
+        if local_list:
+            return local_list
+        return GENERIC_LANDMARKS
+
+    # Build merged catalog: LG order first, then local-only extras
+    merged: list[LandmarkDef] = []
+    seen_ids: set[str] = set()
+
+    for idx, lg_lm in enumerate(lg_landmarks):
+        lg_id = lg_lm["id"]
+        seen_ids.add(lg_id)
+        local = local_by_id.get(lg_id)
+
+        if local:
+            # LG + local match: canonical label from LG, metadata from local
+            merged.append(
+                {
+                    "id": lg_id,
+                    "type": local.get("type", "point"),
+                    "label": lg_lm.get("label", local.get("label", lg_id)),
+                    "color": local.get("color", _DEFAULT_COLORS[idx % len(_DEFAULT_COLORS)]),
+                    "description": local.get("description", ""),
+                    "typical_visibility": local.get("typical_visibility", [0, 90, 180, 270]),
+                    "source": "label-generator",
+                }
+            )
+        else:
+            # LG-only: canonical landmark not yet enriched locally
+            merged.append(
+                {
+                    "id": lg_id,
+                    "type": "point",
+                    "label": lg_lm.get("label", lg_id),
+                    "color": _DEFAULT_COLORS[idx % len(_DEFAULT_COLORS)],
+                    "description": "",
+                    "typical_visibility": [0, 90, 180, 270],
+                    "source": "label-generator",
+                }
+            )
+
+    # Append local-only landmarks (backward compat for existing annotations)
+    for lm in local_list:
+        if lm["id"] not in seen_ids:
+            merged.append({**lm, "source": "legacy"})
+
+    if not merged:
+        return GENERIC_LANDMARKS
+
+    return merged
 
 
 def get_landmark_ids(bone_type: str, region: str) -> list[str]:
@@ -452,16 +582,25 @@ def get_landmark_ids(bone_type: str, region: str) -> list[str]:
 def get_supported_bones() -> list[dict[str, Any]]:
     """Return all supported bone_type/region combinations.
 
+    Includes bone types known locally.  Label Generator coverage is
+    resolved lazily when ``get_catalog`` is called for a specific
+    bone_type/region pair.
+
     Returns:
-        List of dicts with bone_type and regions.
+        List of dicts with bone_type, regions, and landmark counts.
     """
     result: list[dict[str, Any]] = []
     for bone_type, regions in CATALOGS.items():
+        counts: dict[str, int] = {}
+        for rg, lms in regions.items():
+            # Use merged count when LG is available, else local
+            merged = get_catalog(bone_type, rg)
+            counts[rg] = len(merged)
         result.append(
             {
                 "bone_type": bone_type,
                 "regions": list(regions.keys()),
-                "landmark_counts": {r: len(lms) for r, lms in regions.items()},
+                "landmark_counts": counts,
             }
         )
     return result

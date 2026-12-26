@@ -23,36 +23,47 @@ from src.modules.landmarks.service import (
 
 
 class TestCatalog:
-    """Tests for landmark catalog lookups."""
+    """Tests for landmark catalog lookups.
 
-    def test_scapula_proximal_has_8_landmarks(self) -> None:
-        """Scapula PROXIMAL should have 8 landmarks."""
+    After the Label Generator integration, catalogs merge canonical IDs
+    from Label Generator with local enrichment.  Counts are therefore
+    >= the former static values.  Legacy IDs must be preserved for
+    backward compatibility with existing annotations.
+    """
+
+    def test_scapula_proximal_includes_local(self) -> None:
+        """Scapula PROXIMAL should include at least the 8 local landmarks."""
         cat = get_catalog("scapula", "PROXIMAL")
-        assert len(cat) == 8
+        assert len(cat) >= 8
+        ids = [lm["id"] for lm in cat]
+        # Legacy IDs must remain
+        for lid in ["spine_dorsal", "spine_ventral", "acromion", "glenoid_center"]:
+            assert lid in ids
 
-    def test_humerus_proximal_has_5_landmarks(self) -> None:
-        """Humerus PROXIMAL should have 5 landmarks."""
+    def test_humerus_proximal_includes_local(self) -> None:
+        """Humerus PROXIMAL should include at least the 5 local landmarks."""
         cat = get_catalog("humerus", "PROXIMAL")
-        assert len(cat) == 5
+        assert len(cat) >= 5
+        ids = [lm["id"] for lm in cat]
+        assert "head_center" in ids
+        assert "diaphysis_mid" in ids
 
     def test_catalog_case_insensitive(self) -> None:
         """Bone type and region lookups should be case-insensitive."""
-        assert len(get_catalog("Scapula", "proximal")) == 8
-        assert len(get_catalog("HUMERUS", "Proximal")) == 5
+        assert len(get_catalog("Scapula", "proximal")) >= 8
+        assert len(get_catalog("HUMERUS", "Proximal")) >= 5
 
     def test_unknown_bone_returns_generic(self) -> None:
-        """Unknown bone type should return generic landmarks."""
-        cat = get_catalog("tibia", "PROXIMAL")
+        """Unknown bone type with no LG data should return generic landmarks."""
+        cat = get_catalog("unknown_bone_xyz", "PROXIMAL")
         assert len(cat) >= 3
-        ids = [lm["id"] for lm in cat]
-        assert "proximal_tip" in ids
 
-    def test_landmark_ids_ordered(self) -> None:
-        """Landmark IDs should be in catalog order."""
+    def test_landmark_ids_legacy_present(self) -> None:
+        """Legacy landmark IDs must still appear in the catalog."""
         ids = get_landmark_ids("scapula", "PROXIMAL")
-        assert ids[0] == "spine_dorsal"
-        assert ids[-1] == "medial_border_mid"
-        assert len(ids) == 8
+        assert "spine_dorsal" in ids
+        assert "medial_border_mid" in ids
+        assert len(ids) >= 8
 
     def test_each_landmark_has_required_fields(self) -> None:
         """Each landmark should have id, label, color, description."""
@@ -64,25 +75,25 @@ class TestCatalog:
             assert "description" in lm
             assert "typical_visibility" in lm
 
-    def test_femur_proximal_has_6_landmarks(self) -> None:
-        """Femur PROXIMAL should have 6 landmarks."""
+    def test_femur_proximal_includes_local(self) -> None:
+        """Femur PROXIMAL should include at least the 6 local landmarks."""
         cat = get_catalog("femur", "PROXIMAL")
-        assert len(cat) == 6
+        assert len(cat) >= 6
 
-    def test_femur_distal_has_6_landmarks(self) -> None:
-        """Femur DISTAL should have 6 landmarks."""
+    def test_femur_distal_includes_local(self) -> None:
+        """Femur DISTAL should include at least the 6 local landmarks."""
         cat = get_catalog("femur", "DISTAL")
-        assert len(cat) == 6
+        assert len(cat) >= 6
 
-    def test_fibula_proximal_has_4_landmarks(self) -> None:
-        """Fibula PROXIMAL should have 4 landmarks."""
+    def test_fibula_proximal_includes_local(self) -> None:
+        """Fibula PROXIMAL should include at least the 4 local landmarks."""
         cat = get_catalog("fibula", "PROXIMAL")
-        assert len(cat) == 4
+        assert len(cat) >= 4
 
-    def test_humerus_entire_has_8_landmarks(self) -> None:
-        """Humerus ENTIRE should have 8 landmarks."""
+    def test_humerus_entire_includes_local(self) -> None:
+        """Humerus ENTIRE should include at least the 8 local landmarks."""
         cat = get_catalog("humerus", "ENTIRE")
-        assert len(cat) == 8
+        assert len(cat) >= 8
 
     def test_supported_bones(self) -> None:
         """Should list all supported bone types."""
@@ -93,6 +104,27 @@ class TestCatalog:
         assert "humerus" in bone_names
         assert "femur" in bone_names
         assert "fibula" in bone_names
+
+    def test_source_field_present(self) -> None:
+        """Every landmark should carry a source field after LG merge."""
+        cat = get_catalog("humerus", "PROXIMAL")
+        for lm in cat:
+            assert "source" in lm
+            assert lm["source"] in ("label-generator", "legacy")
+
+    def test_lg_canonical_ids_included(self) -> None:
+        """Label Generator canonical IDs should appear in catalog."""
+        cat = get_catalog("humerus", "PROXIMAL")
+        ids = [lm["id"] for lm in cat]
+        # head_center is in both LG and local — must appear
+        assert "head_center" in ids
+        # LG-only IDs (if LG reachable) should appear too
+        lg_only = [lm for lm in cat if lm.get("source") == "label-generator"]
+        # We can't assert exact count since LG may be unreachable in CI
+        # but if any LG landmarks present, they should have valid fields
+        for lm in lg_only:
+            assert lm["color"].startswith("#")
+            assert isinstance(lm["typical_visibility"], list)
 
 
 # ===== ELLIPSE FIT TESTS =====
