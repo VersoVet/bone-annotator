@@ -7,9 +7,11 @@ from unittest.mock import patch
 import numpy as np
 
 from src.modules.landmarks.catalog import (
+    LEGACY_TO_CANONICAL,
     get_catalog,
     get_landmark_ids,
     get_supported_bones,
+    resolve_canonical_id,
 )
 from src.modules.landmarks.service import (
     _fit_ellipse_param,
@@ -125,6 +127,86 @@ class TestCatalog:
         for lm in lg_only:
             assert lm["color"].startswith("#")
             assert isinstance(lm["typical_visibility"], list)
+
+
+# ===== LEGACY MAPPING & CROSS-SYSTEM TESTS =====
+
+
+class TestLegacyMapping:
+    """Tests for legacy → canonical ID mapping and cross-system coverage."""
+
+    def test_resolve_canonical_known(self) -> None:
+        """Known legacy IDs should resolve to their canonical form."""
+        assert resolve_canonical_id("greater_tuberosity") == "greater_tubercle"
+        assert resolve_canonical_id("lesser_tuberosity") == "lesser_tubercle"
+        assert resolve_canonical_id("bicipital_groove") == "cranial_point_sillon_intertuberculaire"
+        assert resolve_canonical_id("trochlea") == "trochlea_center"
+
+    def test_resolve_canonical_passthrough(self) -> None:
+        """Non-legacy IDs should pass through unchanged."""
+        assert resolve_canonical_id("head_center") == "head_center"
+        assert resolve_canonical_id("unknown_id") == "unknown_id"
+
+    def test_legacy_landmarks_have_canonical_id(self) -> None:
+        """Legacy landmarks in merged catalog must carry canonical_id."""
+        cat = get_catalog("humerus", "ENTIRE")
+        for lm in cat:
+            if lm.get("source") == "legacy" and lm["id"] in LEGACY_TO_CANONICAL:
+                assert "canonical_id" in lm, f"Legacy {lm['id']} missing canonical_id"
+                assert lm["canonical_id"] == LEGACY_TO_CANONICAL[lm["id"]]
+
+    def test_canonical_targets_in_catalog(self) -> None:
+        """Every canonical target ID must exist in the merged catalog."""
+        cat = get_catalog("humerus", "ENTIRE")
+        ids = {lm["id"] for lm in cat}
+        for canonical in LEGACY_TO_CANONICAL.values():
+            assert canonical in ids, f"Canonical {canonical} not in catalog"
+
+    def test_no_dangling_legacy_mapping(self) -> None:
+        """Legacy mapping sources must exist in static CATALOGS."""
+        from src.modules.landmarks.catalog import CATALOGS
+
+        all_local_ids: set[str] = set()
+        for regions in CATALOGS.values():
+            for lms in regions.values():
+                for lm in lms:
+                    all_local_ids.add(lm["id"])
+        for legacy_id in LEGACY_TO_CANONICAL:
+            assert legacy_id in all_local_ids, f"Dangling legacy mapping: {legacy_id}"
+
+    def test_bone_metrics_humerus_coverage(self) -> None:
+        """All bone-metrics humerus IDs should be in the catalog (resolved).
+
+        bone-metrics and Label Generator share the same 18 canonical IDs.
+        After merging, all 18 must appear in the catalog.
+        """
+        bone_metrics_humerus_ids = {
+            "capitulum_center",
+            "caudodistal_point_tete_humerale",
+            "centre_condyle_humeral",
+            "cranial_point_sillon_intertuberculaire",
+            "deltoid_tuberosity",
+            "diaphysis_mid",
+            "foramen_supratrochleaire_center",
+            "greater_tubercle",
+            "head_center",
+            "lateral_epicondyle",
+            "lesser_tubercle",
+            "medial_epicondyle",
+            "olecranon_fossa",
+            "point_insertion_lgh_medial",
+            "point_largeur_espace_articulaire_hr",
+            "point_largeur_espace_articulaire_hu",
+            "points_profil_courbure_trochlee_humerale",
+            "trochlea_center",
+        }
+        cat = get_catalog("humerus", "ENTIRE")
+        catalog_ids = {lm["id"] for lm in cat}
+        # Also resolve legacy → canonical
+        resolved_ids = {resolve_canonical_id(lid) for lid in catalog_ids}
+
+        missing = bone_metrics_humerus_ids - resolved_ids
+        assert not missing, f"Missing bone-metrics IDs: {missing}"
 
 
 # ===== ELLIPSE FIT TESTS =====

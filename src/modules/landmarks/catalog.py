@@ -445,6 +445,36 @@ CATALOGS: dict[str, dict[str, list[LandmarkDef]]] = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Legacy → Canonical ID mapping
+# ---------------------------------------------------------------------------
+# Near-miss IDs from the original static catalog that map to canonical
+# (Label Generator / bone-metrics) IDs.  Used to:
+# 1. Tag legacy landmarks with their canonical equivalent
+# 2. Resolve annotations made with legacy IDs to canonical ones
+LEGACY_TO_CANONICAL: dict[str, str] = {
+    "greater_tuberosity": "greater_tubercle",
+    "lesser_tuberosity": "lesser_tubercle",
+    "bicipital_groove": "cranial_point_sillon_intertuberculaire",
+    "trochlea": "trochlea_center",
+}
+
+
+def resolve_canonical_id(landmark_id: str) -> str:
+    """Resolve a landmark ID to its canonical form.
+
+    If the ID is a known legacy near-miss, return the canonical
+    Label Generator / bone-metrics ID.  Otherwise return as-is.
+
+    Args:
+        landmark_id: Original landmark ID (may be legacy).
+
+    Returns:
+        Canonical landmark ID.
+    """
+    return LEGACY_TO_CANONICAL.get(landmark_id, landmark_id)
+
+
 GENERIC_LANDMARKS: list[LandmarkDef] = [
     {
         "id": "proximal_tip",
@@ -558,7 +588,11 @@ def get_catalog(bone_type: str, region: str) -> list[LandmarkDef]:
     # Append local-only landmarks (backward compat for existing annotations)
     for lm in local_list:
         if lm["id"] not in seen_ids:
-            merged.append({**lm, "source": "legacy"})
+            entry: LandmarkDef = {**lm, "source": "legacy"}
+            canonical = LEGACY_TO_CANONICAL.get(lm["id"])
+            if canonical:
+                entry["canonical_id"] = canonical
+            merged.append(entry)
 
     if not merged:
         return GENERIC_LANDMARKS
