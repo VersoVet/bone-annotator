@@ -552,10 +552,12 @@
             const t = lmType(lm);
             const chip = document.createElement("div");
             chip.className = "lm-chip" + (i===selectedLmIdx?" active":"") + (placed?" placed":"");
-            chip.innerHTML = `<span class="dot" style="background:${lm.color}"></span>${lm.label}${t==="zone"?'<span class="zone-icon">[R]</span>':""}`;
+            const srcTag = lm.source==="legacy"?'<span class="zone-icon" style="color:#f59e0b">[L]</span>':"";
+            chip.innerHTML = `<span class="dot" style="background:${lm.color}"></span>${lm.label}${t==="zone"?'<span class="zone-icon">[R]</span>':""}${srcTag}`;
             chip.onclick = () => { selectedLmIdx = i; renderPalette(); };
             chip.oncontextmenu = (e) => { e.preventDefault(); toggleLmType(lm); };
-            chip.title = `Clic droit: basculer point/cadre`;
+            const tipExtra = lm.canonical_id ? ` → canonical: ${lm.canonical_id}` : "";
+            chip.title = `${lm.description || lm.id}${tipExtra}\nClic droit: basculer point/cadre`;
             pal.appendChild(chip);
         });
     }

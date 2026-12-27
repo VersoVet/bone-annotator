@@ -14,7 +14,11 @@ from fastapi.responses import Response
 
 from src.modules.landmarks import preview_cache
 from src.modules.landmarks.acq_index import get_index, is_scanning
-from src.modules.landmarks.catalog import get_catalog, get_supported_bones
+from src.modules.landmarks.catalog import (
+    get_catalog,
+    get_supported_bones,
+    resolve_canonical_id,
+)
 from src.modules.landmarks.contour import detect_contour
 from src.modules.landmarks.propagate_medsam2 import (
     get_job_status as medsam2_job_status,
@@ -96,7 +100,10 @@ async def formula_status(bone_type: str, region: str) -> dict[str, Any]:
         region: Anatomical region.
     """
     cat = get_catalog(bone_type, region)
+    # Include both raw IDs and resolved canonical IDs for formula matching
     available_ids = {lm["id"] for lm in cat}
+    resolved_ids = {resolve_canonical_id(lid) for lid in available_ids}
+    available_ids = available_ids | resolved_ids
 
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:

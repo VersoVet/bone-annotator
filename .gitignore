@@ -58,3 +58,6 @@ logs/
 temp/
 uploads/
 exports/
+
+# Biblio fiches (source: pgvector, pas les fichiers locaux)
+biblio/fiches/
